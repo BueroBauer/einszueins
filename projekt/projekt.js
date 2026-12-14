@@ -22,18 +22,37 @@
     let paused = false, run = () => {};   // run wird unten vom Autoplay gesetzt
     const box = sl.querySelector('.pj-sl-box');
     if (box && fs.length > 1) {
-      let x0 = null, y0 = 0, swiped = false;
-      const zone = e => { const f = (e.clientX - box.getBoundingClientRect().left) / box.clientWidth, m = (e.pointerType || 'mouse') === 'mouse'; return m && f > 1 / 3 && f < 2 / 3 ? 'm' : f < .5 && !(m && f >= 1 / 3) ? 'l' : m && f <= 1 / 3 ? 'l' : 'r'; };
-      const hv = e => { if (e.pointerType !== 'mouse') return; const z = zone(e); box.classList.toggle('pj-l', z === 'l'); box.classList.toggle('pj-m', z === 'm'); };   // Maus: Drittel bestimmt das Symbol im Zeiger
+      // Zonen: Maus in Dritteln (Mitte = Pause/Play), Touch in Hälften. Touch läuft über eigene Touch-Ereignisse:
+      // auf iOS kommen Wischgesten über Pointer-Ereignisse unzuverlässig an und ein Klick trägt keine pointerType-Angabe (wird sonst als Maus gewertet)
+      const frac = x => (x - box.getBoundingClientRect().left) / box.clientWidth;
+      const zoneMouse = x => { const f = frac(x); return f < 1 / 3 ? 'l' : f > 2 / 3 ? 'r' : 'm'; };
+      let x0 = null, y0 = 0, swiped = false, tx = null, ty = 0, touched = false, tt = 0;
+      const hv = e => { if (e.pointerType !== 'mouse') return; const z = zoneMouse(e.clientX); box.classList.toggle('pj-l', z === 'l'); box.classList.toggle('pj-m', z === 'm'); };   // Maus: Drittel bestimmt das Symbol im Zeiger
       box.addEventListener('pointermove', hv); box.addEventListener('pointerenter', hv);
-      box.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; swiped = false; });
+      // Maus: ziehen blättert, Klick nach Zone
+      box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; x0 = e.clientX; y0 = e.clientY; swiped = false; });
       box.addEventListener('pointerup', e => {
-        if (x0 === null) return;
+        if (x0 === null || e.pointerType !== 'mouse') return;
         const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; show(i + (dx < 0 ? 1 : -1)); }
       });
       box.addEventListener('pointercancel', () => { x0 = null; });
-      box.addEventListener('click', e => { if (swiped) return; const z = zone(e); if (z === 'm') { paused = !paused; box.classList.toggle('pj-p', paused); run(); return; } show(i + (z === 'l' ? -1 : 1)); });
+      box.addEventListener('click', e => {
+        if (swiped || touched) return;   // Touch hat schon gehandelt
+        const z = zoneMouse(e.clientX);
+        if (z === 'm') { paused = !paused; box.classList.toggle('pj-p', paused); run(); return; }
+        show(i + (z === 'l' ? -1 : 1));
+      });
+      // Touch: Wischen (waagrecht > 40 px) blättert, kurzes Tippen blättert nach Hälfte; senkrechtes Ziehen scrollt die Seite wie gewohnt
+      box.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; touched = true; clearTimeout(tt); }, { passive: true });
+      box.addEventListener('touchend', e => {
+        if (tx === null) return;
+        const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+        clearTimeout(tt); tt = setTimeout(() => { touched = false; }, 700);
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); show(i + (dx < 0 ? 1 : -1)); run(); }
+        else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { e.preventDefault(); show(i + (frac(t.clientX) < .5 ? -1 : 1)); run(); }
+      }, { passive: false });
+      box.addEventListener('touchcancel', () => { tx = null; clearTimeout(tt); tt = setTimeout(() => { touched = false; }, 700); });
     }
     // Auto: alle 4,5 s weiter, nur im Bild, läuft immer weiter, Klick startet die Zeit neu
     if (fs.length > 1) {

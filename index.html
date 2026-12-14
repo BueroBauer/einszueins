@@ -133,10 +133,10 @@
       --outR: translateX(101%);
     }
     body { height: 100vh; background: #0a0a0a; }
-    @supports (height: 100dvh) { body, .stage, .site { height: 100dvh; } }
+    @supports (height: 100dvh) { body { height: 100dvh; } }   /* .stage und .site füllen per inset: 0 genau den sichtbaren Bereich; 100dvh war am iPhone (Chrome) höher als der Bereich zwischen den Leisten, Logo-Trennkante und Punkte stimmten nicht überein */
     .nav-link, nav { display: none; }
 
-    .stage { position: fixed; inset: 0; display: flex; height: 100vh; z-index: 10; pointer-events: none; }
+    .stage { position: fixed; inset: 0; display: flex; z-index: 10; pointer-events: none; }
     .half {
       position: relative; flex: 1 1 50%; display: block; overflow: hidden; pointer-events: auto;
       color: #fff; text-decoration: none; cursor: pointer; outline: none; background: #0a0a0a;
@@ -196,7 +196,7 @@
     /* ─── Projekte-Seite hinter der Bühne ─── */
     .site {
       --bg: #f7f5f2; --pad: 20px;
-      position: fixed; inset: 0; z-index: 5; height: 100vh; background: var(--bg); color: #000;
+      position: fixed; inset: 0; z-index: 5; background: var(--bg); color: #000;
       overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
       visibility: hidden; opacity: 0; transition: visibility 0s linear 1.1s, opacity .01s linear 1.1s;
       font-family: 'ApercuPro Mono', monospace; font-size: 18px; letter-spacing: -.05em;
@@ -393,14 +393,15 @@
       /* Filter: wie Vorlage, erste 5 Tags sichtbar, Rest hinter "Mehr..." */
       .tags { display: block; padding: 0 var(--pad) 26px; }
       .ftog .fa { display: none; } .ftog .fm { display: inline; margin-left: .6em; }
-      .tm { display: block; margin-bottom: 24px; } .tt, .tg { display: block; }
+      .tm, .tt { display: flex; flex-direction: column; } .tm { margin-bottom: 24px; } .tg { display: contents; }   /* eine Liste: Ausgewählte stehen oben (order per JS), Gruppen lösen sich auf */
+      .tag { order: var(--ord, 0); }
       .tags .tag.x { display: none; }
       .tags.all .tag.x { display: flex; }
-      .tag.more { display: flex; margin-top: 12px; }
+      .tag.more { display: flex; margin-top: 12px; order: 99; }   /* Mehr/Weniger immer am Ende der Liste */
       /* Filter bleibt beim Scrollen unter der Kopfzeile stehen, wie am Desktop */
       .ftog { position: sticky; top: calc(86 * var(--u)); z-index: 20; display: block; width: 100%; box-sizing: border-box; height: 46px; padding: 12px var(--pad); text-align: left; background: var(--bg); font-size: 18px; letter-spacing: -.05em; text-transform: uppercase; }
       .fwrap { position: sticky; top: calc(86 * var(--u) + 46px); z-index: 19; background: var(--bg); margin-top: 0 !important; }
-      .fwrap > div { overflow-y: auto; max-height: calc(100vh - 86 * var(--u) - 46px - 24px); }
+      .fwrap > div { overflow-y: auto; max-height: calc(100vh - 86 * var(--u) - 46px - 24px); max-height: calc(100svh - 86 * var(--u) - 46px - 24px); }   /* svh: Fläche endet über der unteren Leiste */
     }
 
     /* ── Kontakt-Seite (Figma 367:2574 Desktop, 367:2695 mobil) ── */
@@ -1137,16 +1138,27 @@
     function ubGo(n) { ubSl[ubI].classList.remove('on'); ubI = (n + ubSl.length) % ubSl.length; ubSl[ubI].classList.add('on'); const nx = ubSl[(ubI + 1) % ubSl.length]; nx.loading = 'eager'; }
     let ubPaused = false;   // Pause per Klick in die Mitte (Maus)
     function ubPlay(on) { clearInterval(ubT); if (on && !reduce && !ubPaused) ubT = setInterval(() => ubGo(ubI + 1), 4000); }
-    // Klick: linke Hälfte zurück, rechte Hälfte weiter; Wischen (Handy, Maus) blättert ebenso
-    let ubX = null, ubY = 0, ubSw = false;
-    ubShow.addEventListener('pointerdown', e => { ubX = e.clientX; ubY = e.clientY; ubSw = false; });
-    ubShow.addEventListener('pointerup', e => { if (ubX === null) return; const dx = e.clientX - ubX, dy = e.clientY - ubY; ubX = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { ubSw = true; ubGo(ubI + (dx < 0 ? 1 : -1)); ubPlay(true); } });
-    const ubZone = e => { const f = (e.clientX - ubShow.getBoundingClientRect().left) / ubShow.clientWidth, m = (e.pointerType || 'mouse') === 'mouse'; if (m) return f < 1 / 3 ? 'l' : f > 2 / 3 ? 'r' : 'm'; return f < .5 ? 'l' : 'r'; };   // Maus: Drittel, Touch: Hälften
-    const ubHv = e => { if (e.pointerType !== 'mouse') return; const z = ubZone(e); ubShow.classList.toggle('l', z === 'l'); ubShow.classList.toggle('m', z === 'm'); };
+    // Maus: Drittel (links zurück, Mitte Pause/Play, rechts weiter), ziehen blättert. Touch: eigene Touch-Ereignisse
+    // (iOS: Pointer-Wischen unzuverlässig, ein Klick trägt keine pointerType-Angabe und wurde als Maus gewertet)
+    const ubFrac = x => (x - ubShow.getBoundingClientRect().left) / ubShow.clientWidth;
+    const ubZoneMouse = x => { const f = ubFrac(x); return f < 1 / 3 ? 'l' : f > 2 / 3 ? 'r' : 'm'; };
+    let ubX = null, ubY = 0, ubSw = false, ubTx = null, ubTy = 0, ubTouched = false, ubTt = 0;
+    const ubHv = e => { if (e.pointerType !== 'mouse') return; const z = ubZoneMouse(e.clientX); ubShow.classList.toggle('l', z === 'l'); ubShow.classList.toggle('m', z === 'm'); };
     ubShow.addEventListener('pointermove', ubHv); ubShow.addEventListener('pointerenter', ubHv);
+    ubShow.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; ubX = e.clientX; ubY = e.clientY; ubSw = false; });
+    ubShow.addEventListener('pointerup', e => { if (ubX === null || e.pointerType !== 'mouse') return; const dx = e.clientX - ubX, dy = e.clientY - ubY; ubX = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { ubSw = true; ubGo(ubI + (dx < 0 ? 1 : -1)); ubPlay(true); } });
     ubShow.addEventListener('pointercancel', () => { ubX = null; });
-    ubShow.addEventListener('click', e => { if (ubSw) return; const z = ubZone(e); if (z === 'm') { ubPaused = !ubPaused; ubShow.classList.toggle('p', ubPaused); ubPlay(true); return; } ubGo(ubI + (z === 'l' ? -1 : 1)); ubPlay(true); });
+    ubShow.addEventListener('click', e => { if (ubSw || ubTouched) return; const z = ubZoneMouse(e.clientX); if (z === 'm') { ubPaused = !ubPaused; ubShow.classList.toggle('p', ubPaused); ubPlay(true); return; } ubGo(ubI + (z === 'l' ? -1 : 1)); ubPlay(true); });
+    ubShow.addEventListener('touchstart', e => { const t = e.touches[0]; ubTx = t.clientX; ubTy = t.clientY; ubTouched = true; clearTimeout(ubTt); }, { passive: true });
+    ubShow.addEventListener('touchend', e => {
+      if (ubTx === null) return;
+      const t = e.changedTouches[0], dx = t.clientX - ubTx, dy = t.clientY - ubTy; ubTx = null;
+      clearTimeout(ubTt); ubTt = setTimeout(() => { ubTouched = false; }, 700);
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); ubGo(ubI + (dx < 0 ? 1 : -1)); ubPlay(true); }
+      else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { e.preventDefault(); ubGo(ubI + (ubFrac(t.clientX) < .5 ? -1 : 1)); ubPlay(true); }
+    }, { passive: false });
+    ubShow.addEventListener('touchcancel', () => { ubTx = null; clearTimeout(ubTt); ubTt = setTimeout(() => { ubTouched = false; }, 700); });
     // ── Über uns / Büro: gleiche Kopfzeile wie Projekte, Kopfzeile rollt ein, Inhalt blendet um ──
     const ueber = $('ueber');
     function swapOff(el, cls) { el.classList.remove('open'); site.classList.remove(cls); el.setAttribute('aria-hidden', 'true'); }   // Seitenwechsel ohne Kopfzeilen-Fahrt
@@ -1207,6 +1219,9 @@
       items.forEach(it => { const tg = it.dataset.tags.split(' '); it.classList.toggle('hide', !!(mk && !tg.includes(mk)) || (tk.length > 0 && !tk.some(k => tg.includes(k)))); });
       items.forEach(it => { const box = it.querySelector('.t.ts'); if (!box) return;   // Anzeige auf 2 Zeilen begrenzt (CSS), bei Filter rückt der gewählte Tag nach vorn, damit er sichtbar bleibt; sonst Reihenfolge = Rangfolge des Projekts
         [...box.children].sort((a, b) => (tk.includes(a.dataset.k) ? 0 : 1) - (tk.includes(b.dataset.k) ? 0 : 1) || a.dataset.i - b.dataset.i).forEach(i => box.appendChild(i)); });
+      // Handy: Ausgewählte zuerst (--ord für CSS order), die ersten 3 Themen-Tags sichtbar, Rest hinter Mehr; Hauptfilter: Ausgewählter oben
+      tagEls.filter(t => t.classList.contains('main')).forEach((t, i) => t.style.setProperty('--ord', t.classList.contains('on') ? -1 : i));
+      tagEls.filter(t => !t.classList.contains('main') && !t.classList.contains('nx')).sort((a, b) => (a.classList.contains('on') ? 0 : 1) - (b.classList.contains('on') ? 0 : 1) || tagEls.indexOf(a) - tagEls.indexOf(b)).forEach((t, i) => { t.style.setProperty('--ord', i); t.classList.toggle('x', i >= 3); });
       document.querySelectorAll('.col').forEach(c => { c.scrollTop = 0; }); last.fill(0);
     }
     tagEls.forEach(t => t.addEventListener('click', e => {
@@ -1290,6 +1305,12 @@
     }
     placeFtog(); matchMedia('(min-width: 1200px)').addEventListener('change', () => { placeFtog(); render(); });
     site.addEventListener('scroll', () => { if (!deskMq.matches) render(); }, { passive: true });
+    let lastSt = 0;
+    site.addEventListener('scroll', () => {                     // Handy: erstes Runterscrollen klappt den offenen Filter zusammen, "Filter [+]" öffnet ihn wieder
+      const st = site.scrollTop, dn = st - lastSt; lastSt = st;
+      if (deskMq.matches || !opened || site.classList.contains('fl') || fwrap.classList.contains('closed')) return;
+      if (dn > 4 && st > 8) { fwrap.classList.add('closed'); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
     addEventListener('resize', render);
     function glide() {                                          // Desktop: Kopfzeile folgt dem Mausrad weich
       vs += (vt - vs) * .14;
