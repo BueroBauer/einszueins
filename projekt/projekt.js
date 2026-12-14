@@ -60,7 +60,7 @@
   // Handy-Menü
   const mb = document.getElementById('pjMenuBtn'), mm = document.getElementById('pjMenu');
   // Handy: der ganze Kopf öffnet und schließt das Menü, auch die Logos
-  const top = document.getElementById('pjTop'), desk = matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)');
+  const top = document.getElementById('pjTop'), desk = matchMedia('(min-width: 1200px)');
   if (top && mb) top.addEventListener('click', e => { if (desk.matches || e.target.closest('#pjMenuBtn')) return; e.preventDefault(); mb.click(); });
   if (mb && mm) mb.addEventListener('click', () => {
     const o = !mm.classList.contains('open'); mm.classList.toggle('open', o); document.body.classList.toggle('menu-open', o);

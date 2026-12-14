@@ -113,7 +113,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 .pj-count { grid-column: 2; grid-row: 3; margin-top: 12px; line-height: 36px; text-align: right; }
 
 /* ── Textmodul (beiger Streifen mit Bild) ── */
-.pj-tx { margin-top: 80px; padding: 23px 16px 20px; background: #fff; }   /* Bänder weiß (Test); gelb: background: var(--band) */
+.pj-tx { margin-top: 80px; padding: 23px 16px 20px; background: rgba(255, 255, 255, .6); }   /* Bänder weiß zu 60 % (Mark 2026-12-14, erst 20, dann 40 %); vorher #fff */
 .pj-lab { font-family: var(--mono); font-size: 16px; line-height: 36px; letter-spacing: -.05em; }
 .pj-tx-t { margin-right: var(--mcol); }
 .pj-big { margin-top: 9px; font-size: 24px; line-height: 30.6px; font-weight: 400; }   /* Handy: wie der Intro-Text, Apercu 24/36 Regular */
@@ -124,7 +124,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 .pj-frage { margin-bottom: 0; font-family: var(--mono); font-size: 16px; line-height: 22px; letter-spacing: -.05em; }   /* Forschungsfrage über dem Titel */
 .pj-hero-raster { padding: 0 16px; }   /* Grafik innerhalb der Ränder */
 .pj-note { margin-top: 20px; font-family: var(--mono); font-size: 16px; line-height: 25px; letter-spacing: -.05em; }
-.pj-mo { margin-top: 80px; padding: 23px 16px 20px; background: #fff; }   /* weiß wie die Textmodule */
+.pj-mo { margin-top: 80px; padding: 23px 16px 20px; background: rgba(255, 255, 255, .6); }   /* weiß zu 60 % wie die Textmodule */
 .pj-mo-t { margin-right: var(--mcol); }
 .pj-mo-h { margin-top: 9px; font-size: 24px; line-height: 30.6px; font-weight: 400; }
 .pj-mo-b { margin-top: 25px; font-family: var(--mono); font-size: 16px; line-height: 25px; letter-spacing: -.05em; }
@@ -157,9 +157,9 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 .pj-vw { margin-top: 80px; padding: 0 16px; font-family: var(--mono); font-size: 16px; letter-spacing: -.05em; }
 .pj-vw-it { display: block; width: calc(50% - 5px); }   /* Kachel wie in der Galerie */
 .pj-vw-it img { width: 100%; height: auto; aspect-ratio: 459 / 559; object-fit: cover; }
-.pj-vw-it .t { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; text-transform: uppercase; }
+.pj-vw-it .t { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; text-transform: uppercase; }
 .pj-vw-it .t i { font-style: normal; display: block; height: 29px; padding: 0 15px; background: #fff; border-radius: 5px; line-height: 29px; white-space: nowrap; }
-.pj-vw-it .n { display: flex; align-items: center; gap: 12px; margin-top: 11px; line-height: 22px; }
+.pj-vw-it .n { display: flex; align-items: center; gap: 12px; margin-top: 14px; line-height: 22px; }
 .pj-vw-it .n::before { content: ''; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid #000; border-radius: 50%; transition: background-color .2s ease; }
 @media (hover: hover) { a.pj-vw-it:hover .n::before { background: #7a8e73; border-color: #7a8e73; } }
 
@@ -176,9 +176,9 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 .pj-dk-card { margin: 6px 16px 0; font-family: var(--mono); font-size: 16px; letter-spacing: -.05em; }
 .pj-dk-it { display: block; }
 .pj-dk-it img { display: block; width: 100%; height: auto; aspect-ratio: 459 / 559; object-fit: cover; }
-.pj-dk-it .t { display: flex; flex-wrap: wrap; gap: 6px; max-height: 64px; overflow: hidden; margin-top: 14px; text-transform: uppercase; color: #000; }
+.pj-dk-it .t { display: flex; flex-wrap: wrap; gap: 6px; max-height: 64px; overflow: hidden; margin-top: 11px; text-transform: uppercase; color: #000; }
 .pj-dk-it .t i { font-style: normal; display: block; height: 29px; padding: 0 15px; background: #fff; border-radius: 5px; line-height: 29px; white-space: nowrap; }
-.pj-dk-it .n { display: flex; align-items: center; gap: 12px; margin-top: 11px; line-height: 22px; }
+.pj-dk-it .n { display: flex; align-items: center; gap: 12px; margin-top: 14px; line-height: 22px; }
 .pj-dk-it .n::before { content: ''; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid #fff; border-radius: 50%; background: var(--c, transparent); border-color: var(--c, #fff); transition: background-color .2s ease; }
 .pj-dark { cursor: pointer; } .pj-dark .pj-ft { cursor: auto; }   /* ganzer Teaser klickbar, Fußzeile nicht */
 @media (hover: hover) { .pj-dark:not(:has(.pj-ft:hover)):hover .pj-dk-it .n::before { background: #fff; border-color: #fff; } }
@@ -205,7 +205,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 }
 
 /* ── Desktop ── */
-@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+@media (min-width: 1200px) {
   .pj-top .mbtn { display: none; }
   .pj-top .m { display: block; }
   .pj-top .m.p { left: calc(var(--gm) + 2 * var(--gp)); } .pj-top .m.b { left: calc(var(--gm) + 8 * var(--gp)); } .pj-top .m.k { left: calc(var(--gm) + 9.6 * var(--gp)); }
@@ -282,8 +282,8 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
   .pj-ft .lk a { width: auto; }
   .pj-ft .ad { max-width: 362px; min-width: 362px; grid-template-columns: 108px 1fr auto; }
 }
-@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) { .pj-ar { font-size: 18px; } }
-@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+@media (min-width: 1200px) { .pj-ar { font-size: 18px; } }
+@media (min-width: 1200px) {
   /* Module der Inhaltsseiten, Desktop: Spalten über das 12er-Raster */
   .pj-frage { margin-bottom: 0; font-size: 18px; line-height: 50px; }   /* gleiche Zeilenhöhe wie der Titel darunter */
   .pj-hero-raster { padding: 0 var(--gm); }
@@ -291,7 +291,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
   .pj-info:not(.pj-info-side) .pj-info-in { margin-left: 0; width: calc(6 * var(--gp) - var(--gg)); }   /* Faktenbox allein: wie neben dem Slider, ab Logo-Kante x 20, 6 Spalten */
   .pj-mo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gg); align-items: start; margin: 0 0 80px; padding: 27px var(--gm) 25px; }
   .pj-mo-t { grid-row: 1; margin-right: 0; }
-  .pj-mo-h { font-size: 48px; line-height: 50px; overflow-wrap: anywhere; }   /* lange Wörter in schmaler Spalte (1100 px) brechen statt überzulaufen */   /* wie der Intro-Text: Apercu 48/50 Regular */
+  .pj-mo-h { font-size: 48px; line-height: 50px; hyphens: manual; overflow-wrap: break-word; }   /* lange Wörter in schmaler Spalte: nur an gesetzten Trennstellen (&shy; im Text), nur im Notfall mitten im Wort; automatische Trennung wählte "emissi-onsreduziertes" */   /* wie der Intro-Text: Apercu 48/50 Regular */
   .pj-mo-b { margin-top: 30px; font-size: 18px; line-height: 36px; }
   .pj-mo-b p + p { margin-top: 36px; }
   .pj-mo .pj-more { margin-top: 36px; }
@@ -315,14 +315,14 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
   .pj-vw { margin: 0 0 80px; padding: 0 var(--gm); font-size: 18px; }
   .pj-vw-it { width: calc(4 * var(--gp) - var(--gg)); }
 }
-@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+@media (min-width: 1200px) {
   /* Teaser Desktop: Überschrift links oben, Kachel Spalte 9 bis 12, darunter 64 px Abstand (doppelt, Mark) der Adressblock; Höhe folgt dem Inhalt */
   .pj-dark { position: relative; display: flex; flex-direction: column; margin-top: 160px; padding: 0; }
   .pj-dark h2 { position: absolute; left: var(--gm); top: 15px; margin: 0; font-size: 48px; line-height: 50px; }
   .pj-dk-card { margin: 0 0 0 calc(var(--gm) + 8 * var(--gp)); width: calc(4 * var(--gp) - var(--gg)); font-size: 18px; }
   .pj-dark .pj-ft { margin-top: 64px; }
 }
-@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+@media (min-width: 1200px) {
   .pj-bm { margin: 0 0 80px; padding: 0 var(--gm); grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gg); }
   .pj-bm-3 img { grid-column: span 4; } .pj-bm-4 img { grid-column: span 3; } .pj-bm-6 img { grid-column: span 2; }
   .pj-hero-mitte { padding: 0; } .pj-hero-mitte img { width: calc(6 * var(--gp) - var(--gg)); margin: 0 auto; }   /* Titelgrafik zentriert, Spalte 4 bis 9 */

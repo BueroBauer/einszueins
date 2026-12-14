@@ -280,7 +280,7 @@
     .col { display: flex; flex-direction: column; }
     .ft.fl { justify-content: flex-start; }
     .ft.fl .ad { text-align: left; }
-    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+    @media (min-width: 1200px) {
       .site { overflow: hidden; }
       .pg { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; display: flex; flex-direction: column; will-change: transform; }
       .gal { flex: 1 1 0; min-height: 0; align-items: stretch; }
@@ -298,9 +298,9 @@
     .it .ph0 { display: block; width: 100%; background: #d9d6d1; }
     .it.hide { display: none; }
     .it .t { display: block; width: 143px; height: 29px; margin: 14px 0 0; background: #fff; border-radius: 5px; text-align: center; line-height: 29px; font-size: 18px; font-family: 'ApercuPro Mono', monospace; text-transform: uppercase; }
-    .it .t.ts { display: flex; flex-wrap: wrap; gap: 6px; width: auto; height: auto; max-height: 64px; overflow: hidden; background: none; border-radius: 0; text-align: left; line-height: normal; letter-spacing: -.05em; }   /* Themen-Tags im Tag-Feld: je Tag ein weißes Feld wie bisher Architektur */
+    .it .t.ts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; width: auto; height: auto; max-height: 64px; overflow: hidden; background: none; border-radius: 0; text-align: left; line-height: normal; letter-spacing: -.05em; }   /* Themen-Tags im Tag-Feld: je Tag ein weißes Feld wie bisher Architektur */
     .it .t.ts i { font-style: normal; display: block; height: 29px; padding: 0 15px; background: #fff; border-radius: 5px; line-height: 29px; white-space: nowrap; }
-    .it .n { display: flex; align-items: center; gap: 12px; margin-top: 11px; line-height: 22px; }
+    .it .n { display: flex; align-items: center; gap: 12px; margin-top: 14px; line-height: 22px; }   /* Titel steht in Zeile 1 direkt unter dem Bild, darunter die Tags */
     .it .n::before { content: ''; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid #000; border-radius: 50%; background: transparent; transition: background-color .2s ease; }   /* nur Outline, Füllung erst bei Hover auf der Kachel */
     @media (hover: hover) { .it:hover .n::before { background: #000; animation: dblink 1.8s ease-in-out infinite; } }   /* Hover auf Kachel: Punkt blinkt langsam, ganz aus ohne stehenbleibende Outline */
     @keyframes dblink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
@@ -308,7 +308,7 @@
 
     .ft { display: flex; justify-content: flex-end; align-items: flex-end; padding: 60px 0 21px; font-size: 18px; text-transform: uppercase; line-height: 22px; }
     .ft .lk { display: flex; gap: 90px; text-transform: uppercase; }
-    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {   /* Datenschutz und Impressum im Raster: Spalte 10 und Spalte 12, rechtsbündiger Block über 3 Spalten */
+    @media (min-width: 1200px) {   /* Datenschutz und Impressum im Raster: Spalte 10 und Spalte 12, rechtsbündiger Block über 3 Spalten */
       .ft .ad { min-width: 362px; }   /* Galerie-Fußzeile schrumpfte den Block auf 321 px, Zeilen kollidierten */
       .ft .lk { display: grid; grid-template-columns: calc(1.6 * var(--gp)) auto; gap: 0; width: calc(4 * var(--gp) - var(--gg)); margin-left: auto; }   /* Datenschutz auf der Linie von Über uns (Spalte 9), Impressum auf der Linie von Kontakt (Spalte 9,6) wie in der Kopfzeile */
       .kt footer.ft .lk { position: absolute; right: var(--gm); bottom: 21px; pointer-events: auto; }   /* Kontakt: Adressblock steht mittig, Links unten rechts */
@@ -325,12 +325,12 @@
     .ft .ad .l4 { grid-column: 1 / 3; }
     .ft .ad .r4 { grid-column: 3; justify-self: end; }
     .ft .ad a:hover { text-decoration: underline; }
-    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+    @media (min-width: 1200px) {
       .kt footer.ft { position: absolute; inset: 16.4vw 0 0 0; padding: 0; justify-content: center; align-items: center; pointer-events: none; }   /* Kontakt Desktop: Adressblock mittig im Freiraum zwischen Menüzeile unter dem Logo (16,4 vw) und Fensterunterkante */
       .kt .ft .ad { pointer-events: auto; transform: translateY(calc(-0.1 * (100vh - 16.4vw))); }   /* 10 % der Freiraumhöhe (Fensterhöhe minus Menüzeile 16,4 vw) höher als die Mitte des Freiraums, relativ */
     }
 
-    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+    @media (max-width: 1199px) {
       :root {
         --clipL: inset(100% 0 0 0);   /* obere Hälfte wächst aus der Mitte nach oben */
         --clipR: inset(0 0 100% 0);
@@ -561,7 +561,7 @@
     }
     .rf-dark { margin-top: 232px; }
     .rf-dark h2 { max-width: calc(3 * var(--gp) - var(--gg)); }
-    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {   /* Über uns Büro nach Figma (web_einzueins_büro_team), nur Desktop */
+    @media (min-width: 1200px) {   /* Über uns Büro nach Figma (web_einzueins_büro_team), nur Desktop */
       .ub-nav a { font-family: 'ApercuPro Mono', monospace; font-weight: 400; font-size: 18px; line-height: 36px; letter-spacing: -.05em; }
       .ub-team .names { letter-spacing: -.05em; }
       .site.ub-on .hdr .band { height: 40px; }   /* Leiste wie die schmale Leiste der Projekteseite */
@@ -587,7 +587,7 @@
       .ub-team .nl .nm::after { transition: opacity .05s linear; }                                         /* beim Verlassen Punkt sofort weg: sonst überdeckt er den zurückgleitenden Namen */
       .ub-team .names .nm:hover::after { transition: opacity .2s ease .08s; }                              /* beim Hover erscheint der Punkt, sobald der Name Platz gemacht hat */
     }
-    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+    @media (max-width: 1199px) {
       .kt { z-index: 40; }
       .ub { display: block; z-index: 40; }
       /* Über uns mobil (Figma 313:10502, Werte minus 40 px Statusleiste) */
@@ -682,11 +682,11 @@
       .kt .ft .ad { align-self: stretch; pointer-events: auto; transform: translateY(calc(-0.1 * (100svh - 86 * var(--u)))); }   /* optische Mitte: 10 % der Freiraumhöhe über der geometrischen Mitte, wie Desktop */
       .kt footer.ft .lk { position: absolute; left: var(--pad); right: var(--pad); width: auto; bottom: calc(env(safe-area-inset-bottom) + 16 * var(--u)); pointer-events: auto; }   /* Datenschutz und Impressum bleiben unten */
     }
-    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy: Mono einheitlich 16 px */
+    @media (max-width: 1199px) {   /* Handy: Mono einheitlich 16 px */
       .tag, .ftog, .ub-dark .iv, .hl-t p, .ub-more, .ls-more, .ls-t, .ft .ad, .ub-dark .ft .ad, .pd .ft .ad { font-size: 16px; }
       .tag.more { letter-spacing: -.05em; }
     }
-    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy: Desktop-Änderungen nachgezogen (Submenü, Schnitte, Namen, Abstand Frage/Antwort) */
+    @media (max-width: 1199px) {   /* Handy: Desktop-Änderungen nachgezogen (Submenü, Schnitte, Namen, Abstand Frage/Antwort) */
       .ub-nav { column-gap: 24px; }
       .ub-nav a { font-family: 'ApercuPro Mono', monospace; font-weight: 400; font-size: 16px; line-height: 36px; letter-spacing: -.05em; text-transform: uppercase; }   /* Submenü Mono 16 Versalien wie Desktop */
       .ub-h, .hl-t h2, .hl-t h3, .ub-dark h2, .rf-dark h2, .ls-dark h2, .ls-lead { font-weight: 400; }   /* kein Apercu Medium mehr, wie Desktop */
@@ -694,13 +694,13 @@
       .ub-team .names { font-family: 'ApercuPro Mono', monospace; font-size: 16px; line-height: 36px; letter-spacing: -.05em; }
       .hl-t h3 + p { margin-top: 46px; }   /* Leerzeile zwischen Frage und Antwort wie Desktop */
     }
-    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy: Textblöcke rechts eine Spalte schmaler (Intro, Fließtexte, Haltung, Leistung, Personen) */
+    @media (max-width: 1199px) {   /* Handy: Textblöcke rechts eine Spalte schmaler (Intro, Fließtexte, Haltung, Leistung, Personen) */
       :root { --mcol: calc((100vw - 22px) / 12); }
       .ub-lead, .ub-lead.l2 { padding-right: calc(38px + var(--mcol)); }
       .ls-lead { padding-right: calc(16px + var(--mcol)); }
       .ls-more, .ls-t, .hl-t h3, .hl-t p, .pd-c, .pd-v { margin-right: var(--mcol); }
     }
-    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy-Fußzeile: ZT an GmbH, Straße an Hausnummer, Impressum rechts außen */
+    @media (max-width: 1199px) {   /* Handy-Fußzeile: ZT an GmbH, Straße an Hausnummer, Impressum rechts außen */
       .ft .ad .r1 .zt, .menu-foot .r1 .zt { margin-left: auto; }
       .ft .ad .r1 span:last-child, .menu-foot .r1 span:last-child { margin-left: 0; }
       .ft .ad .ln.sp, .menu-foot .ln.sp { justify-content: flex-end; gap: .55em; }
@@ -762,30 +762,30 @@
     <main class="gal" id="gal">
       <div class="col" id="colG">
         <div class="grid">
-<article class="it w" data-href="projekt/gleis-21.html" style="--o:1" data-tags="architektur thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b1.jpg" width="930" height="622" alt="Gleis 21" loading="lazy"><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">Gleis 21</span></article>
-<article class="it" style="--o:2" data-tags="architektur forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="3x0 (Bild folgt)"></div><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">3x0</span></article>
-<article class="it" data-href="projekt/klimademo.html" style="--o:3" data-tags="architektur forschung baugruppe klimaschutz"><img src="img/projekte/klimademo-titel.jpg" width="459" height="559" alt="Klimademo" loading="lazy"><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Klimademo</span></article>
-<article class="it w" style="--o:4" data-tags="architektur forschung thema quartier baugruppe wohnbau partizipation"><img src="img/projekte/b2.jpg" width="930" height="622" alt="die Hauswirtschaft" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="partizipation">Partizipation</i></span><span class="n">die Hauswirtschaft</span></article>
-<article class="it" style="--o:5;--c:#7a8e73" data-tags="forschung klimaschutz kreislaufwirtschaft"><img src="img/projekte/r1.jpg" width="459" height="559" alt="Re:Concrete" loading="lazy"><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Re:Concrete</span></article>
-<article class="it" style="--o:6;--c:#d8af57" data-tags="forschung klimawandelanpassung klimaschutz"><img src="img/projekte/r5.jpg" width="459" height="559" alt="HTK" loading="lazy"><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">HTK</span></article>
-<article class="it w" style="--o:7" data-tags="architektur thema holzbau baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b4.jpg" width="930" height="622" alt="Auenweide" loading="lazy"><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">Auenweide</span></article>
-<article class="it" style="--o:8;--c:#597384" data-tags="forschung quartier bestand"><img src="img/projekte/r7.jpg" width="459" height="559" alt="Stadtwandel" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span><span class="n">Stadtwandel</span></article>
-<article class="it" style="--o:9;--c:#597384" data-tags="architektur forschung quartier bestand"><img src="img/projekte/r6.jpg" width="459" height="559" alt="Transform_Ternitz" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span><span class="n">Transform_Ternitz</span></article>
-<article class="it w" style="--o:10" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimawandelanpassung klimaschutz kreislaufwirtschaft partizipation"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Wiener Luft (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i><i data-k="partizipation">Partizipation</i></span><span class="n">Wiener Luft</span></article>
-<article class="it" style="--o:11" data-tags="forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Kraisbau (Bild folgt)"></div><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Kraisbau</span></article>
-<article class="it" style="--o:12" data-tags="thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Planetare Grenzen (Bild folgt)"></div><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Planetare Grenzen</span></article>
-<article class="it w" style="--o:13" data-tags="architektur holzbau wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ott (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Ott</span></article>
-<article class="it" style="--o:14" data-tags="architektur thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Atmosphärenbilanz (Bild folgt)"></div><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Atmosphärenbilanz</span></article>
-<article class="it" style="--o:15" data-tags="architektur thema bestand"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Bestandstransformation (Bild folgt)"></div><span class="t ts"><i data-k="bestand">Bestand</i></span><span class="n">Bestandstransformation</span></article>
-<article class="it w" style="--o:16" data-tags="architektur quartier wohnbau"><img src="img/projekte/lelac.jpg" width="930" height="622" alt="LeLac" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i></span><span class="n">LeLac</span></article>
-<article class="it" style="--o:17" data-tags="thema klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="RE:USE (Bild folgt)"></div><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">RE:USE</span></article>
-<article class="it" style="--o:18;--c:#d8af57" data-tags="architektur thema klimaschutz"><img src="img/projekte/r4.jpg" width="459" height="559" alt="Ökobilanzierung" loading="lazy"><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Ökobilanzierung</span></article>
-<article class="it w" style="--o:19" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b3.jpg" width="930" height="622" alt="vis à vis" loading="lazy"><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">vis à vis</span></article>
-<article class="it" style="--o:20;--c:#d8af57" data-tags="architektur thema baugruppe partizipation"><img src="img/projekte/r2.jpg" width="459" height="559" alt="Partizipation" loading="lazy"><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span><span class="n">Partizipation</span></article>
-<article class="it" style="--o:21" data-tags="thema baugruppe partizipation"><img src="img/projekte/soziokratie.jpg" width="459" height="559" alt="Soziokratie" loading="lazy"><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span><span class="n">Soziokratie</span></article>
-<article class="it w" style="--o:22" data-tags="architektur thema quartier baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b5.jpg" width="930" height="620" alt="Wohnprojekt Wien" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">Wohnprojekt Wien</span></article>
-<article class="it w" style="--o:23" data-tags="architektur holzbau quartier wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Mainz (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Mainz</span></article>
-<article class="it w" style="--o:24" data-tags="architektur forschung thema holzbau quartier wohnbau bestand klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ternitz (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="bestand">Bestand</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Ternitz</span></article>
+<article class="it w" data-href="projekt/gleis-21.html" style="--o:1" data-tags="architektur thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b1.jpg" width="930" height="622" alt="Gleis 21" loading="lazy"><span class="n">Gleis 21</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:2" data-tags="architektur forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="3x0 (Bild folgt)"></div><span class="n">3x0</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" data-href="projekt/klimademo.html" style="--o:3" data-tags="architektur forschung baugruppe klimaschutz"><img src="img/projekte/klimademo-titel.jpg" width="459" height="559" alt="Klimademo" loading="lazy"><span class="n">Klimademo</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it w" style="--o:4" data-tags="architektur forschung thema quartier baugruppe wohnbau partizipation"><img src="img/projekte/b2.jpg" width="930" height="622" alt="die Hauswirtschaft" loading="lazy"><span class="n">die Hauswirtschaft</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:5;--c:#7a8e73" data-tags="forschung klimaschutz kreislaufwirtschaft"><img src="img/projekte/r1.jpg" width="459" height="559" alt="Re:Concrete" loading="lazy"><span class="n">Re:Concrete</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:6;--c:#d8af57" data-tags="forschung klimawandelanpassung klimaschutz"><img src="img/projekte/r5.jpg" width="459" height="559" alt="HTK" loading="lazy"><span class="n">HTK</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it w" style="--o:7" data-tags="architektur thema holzbau baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b4.jpg" width="930" height="622" alt="Auenweide" loading="lazy"><span class="n">Auenweide</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:8;--c:#597384" data-tags="forschung quartier bestand"><img src="img/projekte/r7.jpg" width="459" height="559" alt="Stadtwandel" loading="lazy"><span class="n">Stadtwandel</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span></article>
+<article class="it" style="--o:9;--c:#597384" data-tags="architektur forschung quartier bestand"><img src="img/projekte/r6.jpg" width="459" height="559" alt="Transform_Ternitz" loading="lazy"><span class="n">Transform_Ternitz</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span></article>
+<article class="it w" style="--o:10" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimawandelanpassung klimaschutz kreislaufwirtschaft partizipation"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Wiener Luft (Bild folgt)"></div><span class="n">Wiener Luft</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:11" data-tags="forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Kraisbau (Bild folgt)"></div><span class="n">Kraisbau</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:12" data-tags="thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Planetare Grenzen (Bild folgt)"></div><span class="n">Planetare Grenzen</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it w" style="--o:13" data-tags="architektur holzbau wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ott (Bild folgt)"></div><span class="n">Ott</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it" style="--o:14" data-tags="architektur thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Atmosphärenbilanz (Bild folgt)"></div><span class="n">Atmosphärenbilanz</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:15" data-tags="architektur thema bestand"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Bestandstransformation (Bild folgt)"></div><span class="n">Bestandstransformation</span><span class="t ts"><i data-k="bestand">Bestand</i></span></article>
+<article class="it w" style="--o:16" data-tags="architektur quartier wohnbau"><img src="img/projekte/lelac.jpg" width="930" height="622" alt="LeLac" loading="lazy"><span class="n">LeLac</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i></span></article>
+<article class="it" style="--o:17" data-tags="thema klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="RE:USE (Bild folgt)"></div><span class="n">RE:USE</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:18;--c:#d8af57" data-tags="architektur thema klimaschutz"><img src="img/projekte/r4.jpg" width="459" height="559" alt="Ökobilanzierung" loading="lazy"><span class="n">Ökobilanzierung</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it w" style="--o:19" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b3.jpg" width="930" height="622" alt="vis à vis" loading="lazy"><span class="n">vis à vis</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:20;--c:#d8af57" data-tags="architektur thema baugruppe partizipation"><img src="img/projekte/r2.jpg" width="459" height="559" alt="Partizipation" loading="lazy"><span class="n">Partizipation</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:21" data-tags="thema baugruppe partizipation"><img src="img/projekte/soziokratie.jpg" width="459" height="559" alt="Soziokratie" loading="lazy"><span class="n">Soziokratie</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it w" style="--o:22" data-tags="architektur thema quartier baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b5.jpg" width="930" height="620" alt="Wohnprojekt Wien" loading="lazy"><span class="n">Wohnprojekt Wien</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it w" style="--o:23" data-tags="architektur holzbau quartier wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Mainz (Bild folgt)"></div><span class="n">Mainz</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it w" style="--o:24" data-tags="architektur forschung thema holzbau quartier wohnbau bestand klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ternitz (Bild folgt)"></div><span class="n">Ternitz</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="bestand">Bestand</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
         </div>
         <div class="gfoot">
 <footer class="ft fl" style="--o:98"><div class="ad">
@@ -1000,7 +1000,7 @@
     }));
 
     // Gegengleich vertikal: links läuft alles nach oben raus und Neues kommt von unten, rechts umgekehrt.
-    const mobMq = matchMedia('(max-width: 767px), (max-width: 1023px) and (orientation: portrait)');
+    const mobMq = matchMedia('(max-width: 1199px)');
     function place(el, side, state, ms = 0, delay = 0) {
       const sign = side ? 1 : -1;
       const x = state === 'in' ? 0 : state === 'out' ? sign * 100 : -sign * 100;
@@ -1255,7 +1255,7 @@
     // ── Header-Choreografie: Logo scrollt raus, Menü und Punkte wandern in die Kopfzeile ──
     const hdr = $('hdr'), big = $('big'), dotsEl = $('dotsBack'), pg = $('pg');
     const hLogos = [...hdr.querySelectorAll('.logo')], hMenu = [...hdr.querySelectorAll('.m')];
-    const deskMq = matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)');
+    const deskMq = matchMedia('(min-width: 1200px)');
     const lerp = (a, b, t) => a + (b - a) * t, clamp01 = v => Math.max(0, Math.min(1, v));
     let vs = 0, vt = 0, raf = 0;                                                  // Scrollweg am Desktop (virtuell), mobil echtes scrollTop
     function geo() {
@@ -1288,7 +1288,7 @@
       if (g.desk) { pg.style.transform = 'translateY(' + (D - sc) + 'px)'; site.style.removeProperty('--pg0'); }
       else { pg.style.transform = ''; site.style.setProperty('--pg0', g.ftog0 + 'px'); }
     }
-    placeFtog(); matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)').addEventListener('change', () => { placeFtog(); render(); });
+    placeFtog(); matchMedia('(min-width: 1200px)').addEventListener('change', () => { placeFtog(); render(); });
     site.addEventListener('scroll', () => { if (!deskMq.matches) render(); }, { passive: true });
     addEventListener('resize', render);
     function glide() {                                          // Desktop: Kopfzeile folgt dem Mausrad weich
