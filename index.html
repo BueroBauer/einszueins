@@ -1,391 +1,1439 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>einszueins — Leistungsfilter</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>einszueins</title>
+  <script>if (new URLSearchParams(location.search).get('s')) { document.documentElement.classList.add('entry'); setTimeout(function () { document.documentElement.classList.remove('entry'); }, 5000); }   /* Einstieg von einer Projektseite: Seite bleibt verdeckt, bis die Zielseite steht (Sicherung: nach 5 s auf jeden Fall sichtbar) */</script>
+  <style>
+  html.entry { background: #0a0a0a; } html.entry body { visibility: hidden; } html.noanim *, html.noanim *::before, html.noanim *::after { transition: none !important; }   /* Einstieg von Projektseite: Zielzustand ohne Fahrt */
+    @font-face {
+      font-family: 'ApercuPro';
+      src: url('ApercuPro.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ApercuPro Mono';
+      src: url('ApercuPro-Mono.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ApercuPro Mono';
+      src: url('ApercuPro-Mono-Bold.woff2') format('woff2');
+      font-weight: bold;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ApercuPro';
+      src: url('ApercuPro-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    background: #f0ede8;
-    color: #111;
-    font-family: 'Söhne', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+    body {
+      background: #0a0a0a;
+      color: #fff;
+      font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
 
-  /* ── WORDMARK ── */
-  .wordmark {
-    width: 100%;
-    display: block;
-    line-height: 0;
-    padding: 20px;
-    box-sizing: border-box;
-  }
-  .wordmark svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
+    /* ─── Vorhang-Satz ─── */
+    .ask {
+      position: fixed; inset: 0; z-index: 150;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 8vw; text-align: center; pointer-events: none;
+      font-size: clamp(26px, 4.2vw, 64px); line-height: 1.12; letter-spacing: -0.01em;
+    }
+    .ask p { max-width: 17em; }
+    .ask .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+    .ask .w i {
+      display: inline-block; font-style: normal; transform: translateY(105%); opacity: 0;
+      transition: transform .9s var(--ease), opacity .6s ease; transition-delay: calc(var(--n) * 70ms);
+    }
+    .ask.in .w i { transform: none; opacity: 1; }
+    .ask.out { opacity: 0; transform: translateY(-1.5vh); transition: opacity .7s ease, transform .9s var(--ease); }
 
-  /* ── NAV ── */
-  nav {
-    display: flex;
-    align-items: center;
-    padding: 14px 24px 14px 8px;
-    font-family: 'Söhne Mono', 'Courier New', monospace;
-    font-size: 18px;
-    gap: 0;
-  }
-  .nav-tagline { flex: 0 0 auto; margin-right: auto; }
-  .nav-group { display: flex; align-items: center; gap: 32px; }
-  .nav-item {
-    display: flex; align-items: center; gap: 5px;
-    cursor: pointer; text-decoration: none; color: inherit; white-space: nowrap;
-  }
-  .nav-item .bracket { opacity: 0.5; }
-  .nav-item.active .bracket { opacity: 1; }
-  .nav-divider { opacity: 0.3; margin: 0 4px; }
-  .nav-external {
-    display: flex; align-items: center; gap: 6px;
-    text-decoration: none; color: inherit; margin-left: 40px;
-    font-weight: 700; letter-spacing: 0.04em;
-  }
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: calc(50% + 20px);
+      width: calc(50% - 20px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px 20px 0;
+      z-index: 200;
+    }
 
-  /* ── MAIN ── */
-  .main {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: calc(100vh - 200px);
-    padding: 40px 32px;
-    position: relative;
-  }
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-family: 'ApercuPro Mono', monospace;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
 
-  /* ── SENTENCE ── */
-  .sentence {
-    font-size: clamp(22px, 3.2vw, 44px);
-    font-weight: 400;
-    font-family: 'Söhne', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    line-height: 1.1;
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 56px;
-  }
+    .nav-link .bkt {
+      position: relative;
+      display: inline-block;
+    }
+    .nav-link .bkt::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0;
+    }
+    .nav-link:hover .bkt::after {
+      opacity: 1;
+    }
 
-  .slot {
-    font-weight: 400;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: default;
-  }
+    .nav-right {
+      display: flex;
+      gap: 32px;
+    }
 
-  .slot-label {
-    font-weight: 400;
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    position: relative;
-    line-height: 1.15;
-  }
+    /* ─── COUNTER ─── */
+    .counter {
+      position: fixed;
+      bottom: 32px;
+      left: 40px;
+      z-index: 200;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #fff;
+      opacity: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    
+    /* ─── V8: GETEILTER SLIDER, BÜHNE ÖFFNET IN DER MITTE ─── */
+    :root { --u: min(0.25381vw, 1.3198px); }
+    /* ── Raster (Figma): 12 Spalten, Rand 20, Spaltenabstand 10, Spalte 107.5 bei 1440 ──
+       Spaltenanfang n (0–11): calc(var(--gm) + n * var(--gp))   ·   Breite über k Spalten: calc(k * var(--gp) - var(--gg)) */
+    :root { --gm: 20px; --gg: 10px; --gp: calc((100vw - 2 * var(--gm) + var(--gg)) / 12); }
+    :root {
+      --ease: cubic-bezier(.22, 1, .36, 1);        /* ease-out-quint */
+      --ease-stage: cubic-bezier(.77, 0, .18, 1);  /* ruhig rein, ruhig raus */
+      --clipL: inset(0 0 0 100%);                  /* linke Hälfte wächst aus der Mitte nach links */
+      --clipR: inset(0 100% 0 0);
+      --outL: translateX(-101%);
+      --outR: translateX(101%);
+    }
+    body { height: 100vh; background: #0a0a0a; }
+    @supports (height: 100dvh) { body, .stage, .site { height: 100dvh; } }
+    .nav-link, nav { display: none; }
 
-  .slot-label .text-current,
-  .slot-label .text-next {
-    display: block;
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    white-space: nowrap;
-  }
+    .stage { position: fixed; inset: 0; display: flex; height: 100vh; z-index: 10; pointer-events: none; }
+    .half {
+      position: relative; flex: 1 1 50%; display: block; overflow: hidden; pointer-events: auto;
+      color: #fff; text-decoration: none; cursor: pointer; outline: none; background: #0a0a0a;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 1.05s var(--ease-stage);
+    }
+    #halfL { clip-path: var(--clipL); }
+    #halfR { clip-path: var(--clipR); }
+    .stage.shown #halfL, .stage.shown #halfR { clip-path: inset(0); }
+    .stage.intro .half { transition: clip-path 1.25s var(--ease-stage), transform 1.05s var(--ease-stage); }
+    .stage.open #halfL { transform: var(--outL); }
+    .stage.open #halfR { transform: var(--outR); }
+    .stage.open .half { cursor: default; pointer-events: none; }
 
-  .slot-label .text-next {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform: translateY(110%);
-  }
+    .half .ph, .half .lbl { position: absolute; inset: 0; will-change: transform; backface-visibility: hidden; }
+    .half .ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .half .shade {
+      position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,.4);
+      transition: opacity .55s ease; pointer-events: none;
+    }
+    .half .lbl {
+      z-index: 3; display: flex; align-items: center; justify-content: center;
+      padding: 0 6%; text-align: center; pointer-events: none;
+      font-size: clamp(26px, 4.2vw, 72px); line-height: 1.05; font-weight: 400;
+    }
+    .half .lbl.logo svg { width: 40vw; height: auto; fill: #fff; display: block; overflow: visible; }
+    #halfL .lbl.logo { justify-content: flex-end; padding: 0 5vw 0 0; }
+    #halfR .lbl.logo { justify-content: flex-start; padding: 0 0 0 5vw; }
+    @media (hover: hover) {
+      .half:hover .shade { opacity: 0; }
+    }
+    .half:focus-visible .shade { opacity: 0; }
 
-  .chevron { font-size: 0.6em; opacity: 1; display: inline-block; transition: transform 0.2s ease; transform-origin: center center; }
+    /* Logo-Doppelpunkt mittig auf der Trennkante */
+    .colon7 {
+      --d: 3.4vw;
+      position: fixed; left: 50%; top: 50%; z-index: 150; pointer-events: none;
+      display: flex; flex-direction: column; gap: calc(var(--d) * .96);
+      transform: translate(-50%, -50%) scale(.4); opacity: 0;
+      transition: opacity .6s ease, transform .8s var(--ease);
+    }
+    .colon7::before, .colon7::after {
+      content: ''; display: block; width: var(--d); height: var(--d); border-radius: 50%; background: #fff;
+    }
+    .colon7, .colon7::before, .colon7::after { transition-property: opacity, transform, width, height, gap; }
+    .colon7::before, .colon7::after { transition-duration: .8s; }
+    .colon7.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .colon7.off { opacity: 0; transition: opacity .35s ease; }
 
-  /* ── TAG GROUPS ── */
-  .tag-groups {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    width: 90%;
-    max-width: 960px;
-    pointer-events: none;
-  }
+    .counter { gap: 8px; align-items: center; transition: opacity .5s ease; opacity: 0; }
+    .counter.on { opacity: 1; }
+    .counter.off { opacity: 0; transition-duration: .3s; pointer-events: none; }   /* ausgeblendet = nicht klickbar (lag am Handy über Datenschutz auf Kontakt) */
+    @keyframes ring-fill { from { stroke-dashoffset: 43.98; } to { stroke-dashoffset: 0; } }
+    #auto-ring-arc { animation: ring-fill var(--hold, 8s) linear forwards; }
+    #auto-ring-arc.idle { animation: none; }
 
-  #group1 {
-    position: absolute;
-    top: calc(50% + 30px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90vw;
-    max-width: 960px;
-    justify-content: center;
-  }
+    /* ─── Projekte-Seite hinter der Bühne ─── */
+    .site {
+      --bg: #f7f5f2; --pad: 20px;
+      position: fixed; inset: 0; z-index: 5; height: 100vh; background: var(--bg); color: #000;
+      overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+      visibility: hidden; opacity: 0; transition: visibility 0s linear 1.1s, opacity .01s linear 1.1s;
+      font-family: 'ApercuPro Mono', monospace; font-size: 18px; letter-spacing: -.05em;
+    }
+    .site.open { visibility: visible; opacity: 1; transition-delay: 0s; }
+    .site a { color: inherit; text-decoration: none; }
+    .site .bk { position: relative; display: inline-block; }
+    .site .bk::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%) scale(0); transition: transform .25s var(--ease); }
+    .site .on .bk::after, .site a:hover .bk::after { transform: translate(-50%, -50%) scale(1); }
 
-  #group2 {
-    position: absolute;
-    top: calc(50% + 30px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90vw;
-    max-width: 960px;
-    justify-content: center;
-  }
+    .hdr { position: sticky; top: 0; height: 0; z-index: 30; }
+    .hdr > * { position: absolute; }
+    .hdr .band { display: none; left: 0; right: 0; top: 0; height: 134px; background: var(--bg); }
+    .hdr .big { left: 0; top: 0; width: 100%; height: auto; display: block; fill: #231f20; pointer-events: none; will-change: transform; }
+    .hdr .logo { top: 16px; width: 88px; height: auto; display: block; opacity: 0; pointer-events: none; }
+    .hdr .logo svg { width: 100%; height: auto; display: block; fill: #000; overflow: visible; }   /* Pfad berührt viewBox-Rand: sonst Rundungen abgeschnitten */
+    .hdr .l { left: 20px; } .hdr .r { right: var(--gm); }
+    .hdr .m { top: 215px; line-height: 22px; white-space: nowrap; letter-spacing: -.05em; text-transform: uppercase; }
+    .hdr .bar { position: absolute; top: 209px; left: calc(var(--gm) + 2 * var(--gp) - 19px); width: calc(7 * var(--gp) + 164px); height: 34px; background: #fff; border-radius: 0; opacity: 0; transition: opacity .2s ease; }   /* weiße Leiste nur bei Hover im Menübereich */
+    .hdr .bar { display: none; }   /* v95: keine weißen Hover-Flächen mehr */
+    .hdr .m.p, .pd-top .m.p { left: calc(var(--gm) + 2 * var(--gp)); } .hdr .m.b, .pd-top .m.b { left: calc(var(--gm) + 8 * var(--gp)); } .hdr .m.k, .pd-top .m.k { left: calc(var(--gm) + 9.6 * var(--gp)); }   /* Projekte Spalte 3, Über uns Spalte 9 über Tag-Gruppe 2; Kontakt bewusst nicht im Raster (wie Figma), mittig zwischen Über uns und rechtem Logo */
+    .hdr .dots { --yc: 417px; --d: 38px; --sp: 82px; left: 50%; width: 60px; margin-left: -30px; top: calc(var(--yc) - (var(--sp) + var(--d)) / 2 - 12px); height: calc(var(--sp) + var(--d) + 24px); cursor: pointer; }
+    .hdr .dots::before, .hdr .dots::after { content: ''; position: absolute; left: 50%; width: var(--d); height: var(--d); margin-left: calc(var(--d) / -2); border-radius: 50%; background: #000; top: 12px; }
+    .hdr .dots::after { top: calc(12px + var(--sp)); }
+    .ftog { left: calc(var(--pad) + (100vw - 3 * var(--pad)) / 3 + 10px); top: 549px; text-transform: uppercase; background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; line-height: 22px; padding: 0; }
+    .ftog:focus, .ftog:focus-visible { outline: none; } .ftog .fa { margin-right: .6em; } .ftog .fx { display: inline-block; vertical-align: top; width: 8px; height: 22px; margin-left: 0; } .ftog .fx svg { display: block; width: 8px; height: 8px; margin-top: 7px; position: relative; left: 1px; fill: currentColor; } .ftog .fx .pp { display: none; } .ftog .fx.pl .pp { display: inline; } .ftog .fx.pl .mm { display: none; } .ftog .fm { display: none; }
+    .fbar { height: 22px; flex: none; }
+    /* Seiten-Intro: Logo fährt von oben ein, der Rest blendet auf */
+    .hdr .big { translate: 0 -112%; transition: translate .6s cubic-bezier(.5,0,.75,0); }
+    .site.open .hdr .big { translate: 0 0; transition: translate 1.5s var(--ease) .55s; }
+    .hdr .m, .ftog, .pg { opacity: 0; transition: opacity .35s ease; }
+    .site.open .hdr .m, .site.open .ftog, .site.open .pg { opacity: 1; transition: opacity .9s ease 1.05s; }
+    .site.open .hdr .m.b { transition-delay: 1.2s; } .site.open .hdr .m.k { transition-delay: 1.35s; }
+    .site.open .ftog { transition-delay: 1.5s; } .site.open .pg { transition-delay: 1.7s; }
+    .site.open .ftog { transition: opacity .9s ease 1.5s, box-shadow .2s ease; }
+    .colon7.ink::before, .colon7.ink::after { background: #000; transition: background .7s ease; }
+    .colon7.gone { opacity: 0; transition: none; }
+    .fwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s var(--ease), margin-top .5s var(--ease); margin-top: 21px; }
+    .fwrap.closed { grid-template-rows: 0fr; }
+    .site.fl #colG { padding-top: 14px; }   /* hält die Galerie auf Höhe, solange die Fläche aus dem Fluss ist (sonst springt scrollTop um 14 px) */
+    .fwrap.nt { transition: none !important; }   /* zurück in den Fluss ohne Einrollen: sonst schiebt die schrumpfende Fläche die Galerie kurz nach unten */
+    .site.fl .fwrap { position: fixed; left: 0; right: 0; z-index: 29; background: var(--bg); margin-top: 0; }   /* Leiste schmal + Klick auf Filter: Filter als Fläche unter der Leiste */
+    .fscrim { position: absolute; inset: 0; z-index: 28; background: #000; opacity: 0; mix-blend-mode: multiply; pointer-events: none; transition: opacity .35s ease; }
+    .site.fl .fscrim { opacity: .4; pointer-events: auto; cursor: pointer; }   /* Filterfläche offen: Galeriebühne 20 % schwarz multipliziert, Klick darauf schließt */
+    .site.fl .fwrap { grid-template-rows: 1fr; transition: none; overflow: hidden; }
+    .site.fl .fwrap { animation: flIn .45s var(--ease); }   /* ganze Fläche (Hintergrund + Text) fährt gemeinsam von oben herein, sichtbar erst ab ihrer Oberkante */
+    .site.fl .fwrap > div { padding: 0 var(--pad); box-sizing: border-box; }   /* Fläche volle Breite wie die Leiste, Inhalt im Raster */
+    .site.fl.fl-out .fwrap { animation: flOut .4s var(--ease) forwards; }   /* Schließen: ganze Fläche fährt unter die Leiste hinaus */
+    .site.fl.fl-out .fscrim { opacity: 0; pointer-events: none; transition-duration: .2s; }
+    @keyframes flOut { from { transform: none; } to { transform: translateY(-100%); } }
+    @keyframes flIn { from { transform: translateY(-100%); } to { transform: none; } }
+    .site.fl .hdr::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 40px; background: var(--bg); z-index: -1; }   /* deckende Leiste: Fläche fährt dahinter heraus und hinein, keine Kante, keine Überlagerung */
+    .fwrap > div { overflow: hidden; min-height: 0; }
+    /* Filter nach Figma 491:4480: Text mit [ ] und Kreis, kein Kasten */
+    .tags { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; padding: 21px 0 18px; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; }
+    .tm { grid-column: 1; display: grid; grid-auto-rows: 24px; }
+    .tt { grid-column: 2 / 4; display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; align-items: start; }   /* 3er-Raster wie Galerie: Hierarchie 1 | Gruppe 1 | Gruppe 2 (x 20 / 490 / 960 bei 1440) */
+    .tg { display: grid; grid-auto-rows: 24px; }
+    .tag .wr { white-space: normal; min-width: 0; } .tag.wrap2 { align-items: flex-start; }   /* Klimawandelanpassung bricht bei Silbe, sonst Kollision mit Spalte Kontakt */
+    .tag { display: flex; align-items: center; height: 24px; padding: 0; background: none; box-shadow: none; border-radius: 0; font-size: 18px; line-height: 24px; text-transform: uppercase; color: #000; white-space: nowrap; cursor: pointer; letter-spacing: -.05em; }
+    .tag .bk { position: relative; display: inline-block; }
+    .tag .bk::after, .tag .ci::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%) scale(0); transition: transform .2s ease; }
+    .tag.on .bk::after, .tag.on .ci::after { transform: translate(-50%, -50%) scale(1); }
+    .tag .ci::after { display: none; } .tag .ci { transition: background-color .2s ease; } .tag.on .ci { background: #000; }   /* Hierarchie 1: Kreis selbst schwarz, kein Ring dazwischen */
+    @media (hover: hover) { .tag:hover .ci { background: #000; } }
+    @media (hover: hover) { .tag:hover .bk::after, .tag:hover .ci::after { transform: translate(-50%, -50%) scale(1); } }
+    .tag .ci { position: relative; flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #000; border-radius: 50%; margin-right: 12px; }
+    @media (hover: hover) {   /* gewählter Filter: bei Hover X statt Punkt, Klick hebt Auswahl auf */
+      .tag.on:hover .bk::after { display: block; width: 8px; height: 8px; border-radius: 0; transform: translate(-50%, -50%) scale(1);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1 1L7 7M7 1L1 7' stroke='%23000' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1 1L7 7M7 1L1 7' stroke='%23000' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/contain no-repeat; }
+    }
+    .tag .bk::after { translate: 1px 0; }   /* Punkt und X in den Klammer-Tags: 1 px nach rechts, mittig zwischen den Klammern wie im Menü (Tags haben engere Laufweite) */
+    .tag.nx { display: none !important; }
+    .tag.more, .mh, .mmenu { display: none; }
+    .tag.more { font: inherit; font-size: 16px; border: 0; text-transform: none; letter-spacing: 0; }
 
-  .tag-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-  }
+    .gal { display: block; padding: 0 var(--pad); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: row dense; column-gap: 10px; align-items: start; }
+    .gfoot { display: flex; justify-content: space-between; align-items: flex-end; }
+    .col { display: flex; flex-direction: column; }
+    .ft.fl { justify-content: flex-start; }
+    .ft.fl .ad { text-align: left; }
+    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+      .site { overflow: hidden; }
+      .pg { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; display: flex; flex-direction: column; will-change: transform; }
+      .gal { flex: 1 1 0; min-height: 0; align-items: stretch; }
+      .col { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+      .col::-webkit-scrollbar { display: none; }
+      .ft { margin-top: auto; }
+      .ft.fl, .ft.fr { min-height: 280px; }
+      .gfoot .ft { margin-top: 0; min-height: 0; }
+      .fwrap { margin-top: 0; } .fwrap.closed { margin-top: 14px; }   /* zu: Filtertext-Mitte bis Galerie 25 px laut Figma */
+    }
+    .it { margin-bottom: 98px; }
+    .it img { display: block; width: 100%; height: auto; }
+    .gal .it { transition: opacity .35s ease; }
+    @media (hover: hover) { .gal .grid:has(.it:hover) .it:not(:hover) { opacity: .8; } }   /* Hover auf eine Kachel: alle anderen auf 80 % Deckkraft (20 % transparent), die Kachel selbst bleibt unverändert */
+    .it .ph0 { display: block; width: 100%; background: #d9d6d1; }
+    .it.hide { display: none; }
+    .it .t { display: block; width: 143px; height: 29px; margin: 14px 0 0; background: #fff; border-radius: 5px; text-align: center; line-height: 29px; font-size: 18px; font-family: 'ApercuPro Mono', monospace; text-transform: uppercase; }
+    .it .t.ts { display: flex; flex-wrap: wrap; gap: 6px; width: auto; height: auto; max-height: 64px; overflow: hidden; background: none; border-radius: 0; text-align: left; line-height: normal; letter-spacing: -.05em; }   /* Themen-Tags im Tag-Feld: je Tag ein weißes Feld wie bisher Architektur */
+    .it .t.ts i { font-style: normal; display: block; height: 29px; padding: 0 15px; background: #fff; border-radius: 5px; line-height: 29px; white-space: nowrap; }
+    .it .n { display: flex; align-items: center; gap: 12px; margin-top: 11px; line-height: 22px; }
+    .it .n::before { content: ''; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid #000; border-radius: 50%; background: transparent; transition: background-color .2s ease; }   /* nur Outline, Füllung erst bei Hover auf der Kachel */
+    @media (hover: hover) { .it:hover .n::before { background: #000; animation: dblink 1.8s ease-in-out infinite; } }   /* Hover auf Kachel: Punkt blinkt langsam, ganz aus ohne stehenbleibende Outline */
+    @keyframes dblink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .it:hover .n::before { animation: none; } }
 
-  .tag-group.open {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: all;
-  }
+    .ft { display: flex; justify-content: flex-end; align-items: flex-end; padding: 60px 0 21px; font-size: 18px; text-transform: uppercase; line-height: 22px; }
+    .ft .lk { display: flex; gap: 90px; text-transform: uppercase; }
+    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {   /* Datenschutz und Impressum im Raster: Spalte 10 und Spalte 12, rechtsbündiger Block über 3 Spalten */
+      .ft .ad { min-width: 362px; }   /* Galerie-Fußzeile schrumpfte den Block auf 321 px, Zeilen kollidierten */
+      .ft .lk { display: grid; grid-template-columns: calc(1.6 * var(--gp)) auto; gap: 0; width: calc(4 * var(--gp) - var(--gg)); margin-left: auto; }   /* Datenschutz auf der Linie von Über uns (Spalte 9), Impressum auf der Linie von Kontakt (Spalte 9,6) wie in der Kopfzeile */
+      .kt footer.ft .lk { position: absolute; right: var(--gm); bottom: 21px; pointer-events: auto; }   /* Kontakt: Adressblock steht mittig, Links unten rechts */
+    }
+    /* Adressblock: alle Zeilen enden rechts auf einer Linie (Spalte 1 schmal genug, dass Straße und Mail in 18 px Mono passen) */
+    .ft .ad { width: 100%; max-width: 362px; display: grid; grid-template-columns: 108px 1fr auto; grid-auto-rows: 24px; align-items: center; text-align: left; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 24px; letter-spacing: -.05em; white-space: nowrap; }
+    .ft .ad a { color: inherit; text-decoration: none; }
+    .ft .ad .r1 { grid-column: 1 / -1; display: flex; justify-content: flex-start; gap: .55em; }
+    .ft .ad .r1 span:last-child { margin-left: auto; }
+    .ft .ad svg { grid-row: 2 / 5; grid-column: 1; width: 76px; height: 61px; justify-self: start; }
+    .ft .ad .ln { grid-column: 2 / -1; margin-left: 2px; display: flex; align-items: center; gap: 5px; }
+    .ft .ad .ln i { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid #000; border-radius: 50%; flex: none; }
+    .ft .ad .ln.sp span:last-child, .ft .ad .ln.rt a { margin-left: auto; }
+    .ft .ad .l4 { grid-column: 1 / 3; }
+    .ft .ad .r4 { grid-column: 3; justify-self: end; }
+    .ft .ad a:hover { text-decoration: underline; }
+    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+      .kt footer.ft { position: absolute; inset: 16.4vw 0 0 0; padding: 0; justify-content: center; align-items: center; pointer-events: none; }   /* Kontakt Desktop: Adressblock mittig im Freiraum zwischen Menüzeile unter dem Logo (16,4 vw) und Fensterunterkante */
+      .kt .ft .ad { pointer-events: auto; transform: translateY(calc(-0.1 * (100vh - 16.4vw))); }   /* 10 % der Freiraumhöhe (Fensterhöhe minus Menüzeile 16,4 vw) höher als die Mitte des Freiraums, relativ */
+    }
 
-  .tag-group .tag {
-    opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
-  }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+      :root {
+        --clipL: inset(100% 0 0 0);   /* obere Hälfte wächst aus der Mitte nach oben */
+        --clipR: inset(0 0 100% 0);
+        --outL: translateY(-101%);
+        --outR: translateY(101%);
+      }
+      .stage { flex-direction: column; }
+      .half .lbl { font-size: clamp(26px, 8vw, 48px); }
+      .colon7 { --d: 9vw; gap: calc(var(--d) * 1.28); flex-direction: row; }
+      .half .lbl.logo svg { width: 92vw; }
+      #halfL .lbl.logo, #halfR .lbl.logo { justify-content: center; padding: 0; }
+      #halfL .lbl.logo svg { transform: rotate(180deg); }
+      .counter { left: 16px; bottom: calc(env(safe-area-inset-bottom) + 20px); }
+      .site { --pad: 16px; font-size: 16px; }
+      .pg { padding-top: calc(124 * var(--u)); }
+      .fbar { display: none; }
+      .ft { order: var(--o); font-size: 16px; }
+      .ft .ad { font-size: 16px; grid-template-columns: 126px 1fr auto; }   /* mobil passt die Zeile mit 126 px */
+      .it .t { font-size: 16px; }
+      .gal { display: block; }
+      .col, .grid, .gfoot { display: contents; }
+      .it { order: var(--o); margin-bottom: 104px; align-self: stretch; }
+      .gal { display: flex; flex-direction: column; }
+      .ft { flex-direction: column; align-items: stretch; gap: 36px; padding-top: 60px; }
+      .ft .ad { width: 100%; max-width: none; align-self: stretch; }   /* volle Breite wie der Menü-Fuß (bei 500 px stand er rechts mit 362 px) */
 
-  .tag-group.open .tag {
-    opacity: 1;
-    transform: translateY(0);
-  }
+      /* ── Mobil: Wortmarke eins : eins, Doppelpunkt = Menü, Overlay wie v3 ── */
+      .hdr { display: none; }
+      .mh { position: fixed; top: 0; left: 0; right: 0; height: calc(86 * var(--u)); z-index: 60; display: block; background: var(--bg); pointer-events: auto; cursor: pointer; transition: background .3s ease; }
+      .mh .wm { position: absolute; top: calc(22 * var(--u)); width: calc(86 * var(--u)); height: auto; display: block; filter: invert(1); transition: filter .3s ease; pointer-events: none; }
+      .mh a.wm { pointer-events: auto; display: block; }
+      .mh .wm img { width: calc(100% * 533 / 529); max-width: none; margin: calc(-100% * 2 / 529) 0 0 calc(-100% * 2 / 529); display: block; }   /* Datei mit 2 Einheiten Rand: Kanten nicht abgeschnitten, Größe gleich */
+      .mh .wl { left: calc(16 * var(--u)); } .mh .wr { right: calc(11 * var(--u)); }
+      .mh .mbtn { pointer-events: auto; position: absolute; left: calc(50% + 2.5 * var(--u)); top: calc(14.5 * var(--u)); transform: translateX(-50%); width: calc(26 * var(--u)); height: calc(40 * var(--u)); padding: 0; border: 0; border-radius: 5px; background: #fff; color: #000; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(7 * var(--u)); -webkit-tap-highlight-color: transparent; }
+      .mh .mbtn i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #000; display: block; }
+      .site.menu-open .mh { background: transparent; }
+      .site.menu-open .mh .wm { filter: none; }
+      .site.menu-open .mh .mbtn i { display: none; }
+      .site.menu-open .mh .mbtn::before { content: '\00d7'; font: 400 calc(22 * var(--u))/calc(40 * var(--u)) 'ApercuPro', Helvetica, Arial, sans-serif; }
+      .site.menu-open .mh .mbtn { background: #fff; }
+      .mmenu { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0; padding: calc(60 * var(--u)) var(--pad) calc(149 * var(--u)); background: #000; transform: translateY(-100%); visibility: hidden; transition: transform .55s cubic-bezier(.77,0,.18,1), visibility 0s linear .55s; }
+      .mmenu.open { transform: translateY(0); visibility: visible; transition-delay: 0s; }
+      .mmenu a.m-link { color: #fff; text-decoration: none; line-height: calc(81 * var(--u)); font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: clamp(40px, 12.7vw, 72px); transition: color .2s; }
+      .mmenu:has(a.m-link:hover) a.m-link:not(:hover), .mmenu:has(a.m-link:focus-visible) a.m-link:not(:focus-visible) { color: #a9a9a9; }
+      .mmenu a.m-habitat { margin-top: calc(49 * var(--u)); min-width: calc(178 * var(--u)); text-align: center; background: #fff; color: #000; text-decoration: none; font-family: 'ApercuPro Mono', monospace; font-size: calc(14 * var(--u)); letter-spacing: -.05em; text-transform: uppercase; line-height: calc(36 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: 5px; }
+      .mmenu .menu-foot { position: absolute; left: calc(16 * var(--u)); right: calc(16 * var(--u)); bottom: calc(env(safe-area-inset-bottom) + 19 * var(--u)); display: grid; grid-template-columns: calc(126 * var(--u)) 1fr auto; grid-auto-rows: calc(24 * var(--u)); align-items: center; text-align: left; font-family: 'ApercuPro Mono', monospace; font-size: 16px; line-height: calc(24 * var(--u)); letter-spacing: -.05em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+      .menu-foot a { color: inherit; text-decoration: none; }
+      .menu-foot .r1 { grid-column: 1 / -1; display: flex; justify-content: flex-start; gap: .55em; }
+      .menu-foot .r1 span:last-child { margin-left: auto; }
+      .menu-foot svg { grid-row: 2 / 5; grid-column: 1; width: calc(76 * var(--u)); height: calc(61 * var(--u)); justify-self: start; }
+      .menu-foot .ln { grid-column: 2 / -1; margin-left: calc(2 * var(--u)); display: flex; align-items: center; gap: calc(5 * var(--u)); }
+      .menu-foot .ln i { width: calc(10 * var(--u)); height: calc(10 * var(--u)); box-sizing: border-box; border: 1px solid #fff; border-radius: 50%; flex: none; }
+      .menu-foot .ln.sp, .menu-foot .ln.rt { justify-content: flex-start; }
+      .menu-foot .ln.sp span:last-child, .menu-foot .ln.rt a { margin-left: auto; }
+      .menu-foot .l4 { grid-column: 1 / 3; } .menu-foot .r4 { grid-column: 3; justify-self: end; }
+      .mmenu .m-link, .mmenu .m-habitat, .mmenu .menu-foot { opacity: 0; transform: translateY(16px); transition: opacity .2s ease, transform .2s ease, color .2s; }
+      .mmenu.open .m-link, .mmenu.open .m-habitat, .mmenu.open .menu-foot { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.22,1,.36,1) var(--d), transform .6s cubic-bezier(.22,1,.36,1) var(--d), color .2s; }
+      .mmenu .m-link:nth-of-type(1) { --d: .30s; } .mmenu .m-link:nth-of-type(2) { --d: .38s; } .mmenu .m-link:nth-of-type(3) { --d: .46s; }
+      .mmenu .m-habitat { --d: .56s; } .mmenu .menu-foot { --d: .66s; }
+      /* Filter: wie Vorlage, erste 5 Tags sichtbar, Rest hinter "Mehr..." */
+      .tags { display: block; padding: 0 var(--pad) 26px; }
+      .ftog .fa { display: none; } .ftog .fm { display: inline; margin-left: .6em; }
+      .tm { display: block; margin-bottom: 24px; } .tt, .tg { display: block; }
+      .tags .tag.x { display: none; }
+      .tags.all .tag.x { display: flex; }
+      .tag.more { display: flex; margin-top: 12px; }
+      /* Filter bleibt beim Scrollen unter der Kopfzeile stehen, wie am Desktop */
+      .ftog { position: sticky; top: calc(86 * var(--u)); z-index: 20; display: block; width: 100%; box-sizing: border-box; height: 46px; padding: 12px var(--pad); text-align: left; background: var(--bg); font-size: 18px; letter-spacing: -.05em; text-transform: uppercase; }
+      .fwrap { position: sticky; top: calc(86 * var(--u) + 46px); z-index: 19; background: var(--bg); margin-top: 0 !important; }
+      .fwrap > div { overflow-y: auto; max-height: calc(100vh - 86 * var(--u) - 46px - 24px); }
+    }
 
-  .tag {
-    display: inline-block;
-    background: #111;
-    color: #f0ede8;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    padding: 10px 19px;
-    cursor: pointer;
-    border: 1.5px solid #111;
-    border-radius: 10px;
-    transition: background 0.12s, color 0.12s;
-    white-space: nowrap;
-    font-family: 'Söhne', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  }
-
-  .tag:hover { opacity: 0.7; }
-
-  .tag.active {
-    background: #f0ede8;
-    color: #111;
-  }
-
-  .group-divider { display: none; }
-</style>
+    /* ── Kontakt-Seite (Figma 367:2574 Desktop, 367:2695 mobil) ── */
+    .kt { position: fixed; inset: 0; z-index: 40; background: var(--bg); color: #000; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; }
+    .kt.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .kt a { color: inherit; text-decoration: none; }
+    .kt-h { position: relative; height: 76px; flex: none; }
+    .kt-h { visibility: hidden; }                                   /* Desktop: Projekte-Kopfzeile liegt darüber */
+    .site.kt-on .hdr { z-index: 45; }
+    .kt .pt { display: none; }   /* Desktop: die Startseiten-Punkte der Kopfzeile bleiben auf Kontakt in der Mitte stehen */
+    .site.kt-on .hdr .dots, .site.ub-pre.kt-leave .hdr .dots { opacity: 0; pointer-events: none; }   /* Kontakt: keine großen Punkte in der Mitte */
+    .site.kt-on .ftog { opacity: 0 !important; pointer-events: none; transition: none !important; }   /* Filter geht mit dem Kontakt-Einblenden, doppelt so schnell wie sein Einblenden */
+    .kt-h > * { position: absolute; }
+    .kt-h .wm { top: 26px; width: 88px; display: block; filter: invert(1); }
+    .kt-h .wm img { width: calc(100% * 533 / 529); max-width: none; margin: calc(-100% * 2 / 529) 0 0 calc(-100% * 2 / 529); display: block; }
+    .kt-h .wl { left: 20px; } .kt-h .wr { right: 22px; }
+    .kt-h .m { top: 30px; font-size: 18px; line-height: 22px; white-space: nowrap; }
+    .kt-h .m.p { left: 16.3%; } .kt-h .m.b { left: 58.3%; } .kt-h .m.k { left: 74.6%; }
+    .kt-h .cl { left: 50%; top: 18px; width: 30px; margin-left: -15px; height: 40px; }
+    .kt-h .cl::before, .kt-h .cl::after { content: ''; position: absolute; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #000; top: 10px; }
+    .kt-h .cl::after { top: 23px; }
+    .kt-c { flex: 1; position: relative; }
+    .kt .ft { flex: none; justify-content: space-between; align-items: flex-end; padding: 0 20px 21px; color: #000; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; }   /* Adressblock und Links wie Fußzeile der Galerie */
+    .kt-c .pt { position: absolute; left: 50%; top: calc(50% - 32px); width: 38px; height: 120px; margin: -60px 0 0 -19px; }
+    .kt-c .pt::before, .kt-c .pt::after { content: ''; position: absolute; left: 0; width: 38px; height: 38px; border-radius: 50%; background: #000; top: 0; }
+    .kt-c .pt::after { top: 82px; }
+    /* ── Über uns / Büro (Figma 313:8556, nur Desktop) ── */
+    .ub { position: fixed; inset: 0; z-index: 40; background: var(--bg); color: #000; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; }
+    .ub::-webkit-scrollbar { display: none; }
+    .ub.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .ub a { color: inherit; }
+    @keyframes ubIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: no-preference) {   /* Über uns: Intro-Text und darunter Bild (mit Namen) blenden versetzt und verschieden schnell ein */
+      .ub.open #ubBuero .ub-h, .ub.open #ubBuero .ub-lead.l1 { animation: ubIn .9s ease-out both; }
+      .ub.open #ubBuero .ub-team { animation: ubIn 1.6s ease-in-out .45s both; }
+    }
+    .site.ub-on .hdr, .site.ub-pre .hdr { z-index: 45; }
+    .site.ub-on .hdr .band { display: block; height: 76px; }
+    .kt, .kt.open, .ub, .ub.open { transition: none !important; }   /* Seitenwechsel sofort, nur die Kopfzeile bewegt sich */
+    .site.ft-back .ftog { transition: none !important; }   /* Zurück zu Projekte: Filter sofort */
+    .site.ub-on .ftog, .site.ub-pre .ftog { opacity: 0 !important; pointer-events: none; transition: none !important; }
+    .ub-nav { position: relative; height: 145px; padding-top: 96px; }
+    .ub-nav a { position: absolute; top: 96px; left: calc(var(--gm) + var(--c) * var(--gp)); font-weight: 500; font-size: 40px; line-height: 49px; text-decoration: none; white-space: nowrap; }
+    .ub-nav a:not(.on):hover { cursor: pointer; }
+    .ub-h { display: none; }
+    .ub-lead { padding: 0 var(--gm); font-size: 40px; line-height: 52px; }
+    .ub-lead.l1 { margin-top: 245px; }
+    .ub-team { display: grid; grid-template-columns: calc(4 * var(--gp) - var(--gg)) 1fr; column-gap: var(--gg); padding: 0 var(--gm); margin-top: 163px; align-items: start; }
+    .ub-team .names { text-align: right; font-size: 24px; line-height: 36px; }
+    .ub-team h3 { font-weight: 500; font-size: 30px; line-height: 40px; }
+    .ub-team h3 + p { margin-top: 10px; }
+    .ub-team p + h3 { margin-top: 33px; }
+    .ub-team h3.tm + p { margin-top: 20px; }
+    .ub-show { position: relative; aspect-ratio: 930 / 620; margin-top: 3px; cursor: pointer; background: #d9d6d1; }
+    .ub-show { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='27' viewBox='0 0 39 27'%3E%3Crect width='39' height='26.67' rx='5' fill='white'/%3E%3Cpath d='M17 8L22.5 13.33L17 18.67' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") 19 13, pointer; } .ub-show.l { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='27' viewBox='0 0 39 27'%3E%3Crect width='39' height='26.67' rx='5' fill='white'/%3E%3Cpath d='M22 8L16.5 13.33L22 18.67' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") 19 13, pointer; } .ub-show.m { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='27' viewBox='0 0 39 27'%3E%3Crect width='39' height='26.67' rx='5' fill='white'/%3E%3Crect x='15.4' y='8' width='3.2' height='10.67' fill='black'/%3E%3Crect x='20.4' y='8' width='3.2' height='10.67' fill='black'/%3E%3C/svg%3E") 19 13, pointer; } .ub-show.m.p { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='27' viewBox='0 0 39 27'%3E%3Crect width='39' height='26.67' rx='5' fill='white'/%3E%3Cpath d='M16.5 7.6L24 13.33L16.5 19.07Z' fill='black'/%3E%3C/svg%3E") 19 13, pointer; }   /* Maus: Pfeil rechts weiter, linke Hälfte Pfeil zurück */ .ub-show img { -webkit-user-drag: none; }
+ .ub-show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }   /* Slideshow: Sofortwechsel (opacity, nicht visibility: sonst sticht das Bild durch die geschlossene Seite) */
+    .ub-show img.on { opacity: 1; }
+    .ub-team .nl .nm { display: block; padding-right: 0; position: relative; transition: color .2s ease, padding-right .2s ease; }   /* bündig rechts, Punkt schiebt nur den gehoverten Namen nach links */
+    .ub-team .nl .nm::after { content: ''; position: absolute; right: 0; top: 10px; width: 16px; height: 16px; border-radius: 50%; background: #000; opacity: 0; transition: opacity .2s ease; }   /* gleicher Punkt wie Galerie */
+    .ub-team .names:has(.nm:hover) .nm { color: #6b6b6b; }
+    .ub-team .names:has(.nm:hover) .nm:hover { color: #000; }
+    .ub-team .names .nm:hover::after { opacity: 1; }
+    .ub-team .names .nm:hover { padding-right: 26px; }
+    .ub-lead.l2 { margin-top: 181px; }
+    .ub-wp { display: block; width: calc(100% - 2 * var(--gm)); height: auto; margin: 41px var(--gm) 0; aspect-ratio: 1398 / 870; object-fit: cover; }
+    .ub-more { letter-spacing: -.05em; display: flex; gap: 16px; margin: 19px var(--gm) 0; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 24px; }
+    .ub-more::before { content: ''; flex: none; width: 15px; height: 15px; margin-top: 2px; border-radius: 50%; background: #000; }
+    .ub-more a { max-width: 210px; }
+    .ub-dark { position: relative; margin-top: 177px; display: flex; flex-direction: column; background: #000;   /* Höhe folgt dem Inhalt, Inhalt zum Adressblock überall 64 px */ color: #fff; }
+    .ub-dark h2 { position: absolute; left: var(--gm); top: 15px; font-weight: 500; font-size: 40px; line-height: 50px; }
+    .ub-dark .iv { letter-spacing: -.05em; position: static; margin: 28px 0 0 calc(var(--gm) + 8 * var(--gp)); width: calc(3 * var(--gp) - var(--gg)); font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 36px; }
+    .ub-dark .iv a { display: inline-block; margin-top: 36px; }
+    .ub-dark { cursor: pointer; } .ub-dark .ft { cursor: auto; }   /* ganzer Teaser (außer Fußzeile) klickbar, wenn er genau ein Ziel hat */
+    @media (hover: hover) { .ub-dark:hover .iv a { text-decoration: none; } .ub-dark .ft:hover ~ .iv a, .ub-dark:has(.ft:hover) .iv a { text-decoration: underline; text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); } }
+    .ub-dark .iv img { display: block; width: 100%; height: auto; aspect-ratio: 340 / 227; object-fit: cover; margin-top: 23px; }
+    .ub-dark .ft { position: static; margin: 64px 20px 0; padding: 0 0 21px; justify-content: space-between; color: #fff; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; }
+    .ub-dark .ft .ad svg { stroke: #fff; }
+    .ub-dark .ft .ad .ln i { border-color: #fff; }
+    .ub-dark .ft .lk a { text-decoration: none; }
+    /* ── Person-Overlay (Figma 313:8508): fährt wie das Mobil-Menü von oben herein ── */
+    .pd { position: fixed; inset: 0; z-index: 55; background: #000; color: #fff; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; transform: translateY(-100%); visibility: hidden; transition: transform .55s cubic-bezier(.77,0,.18,1), visibility 0s linear .55s; }
+    .pd.open { transform: none; visibility: visible; transition-delay: 0s; }
+    .pd.inst { transition: none !important; }
+    .pd a { color: inherit; }
+    .pd-top { position: sticky; top: 0; z-index: 3; height: 76px; background: #000; }
+    .pd-top > * { position: absolute; }
+    .pd-top .lg { top: 26px; width: 88px; display: block; } .pd-top .lg.l { left: var(--gm); } .pd-top .lg.r { right: var(--gm); }
+    .pd-top .lg svg { width: 100%; height: auto; display: block; fill: #fff; overflow: visible; }
+    .pd-top .m { top: 30px; line-height: 22px; white-space: nowrap; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; text-decoration: none; }
+    .pd-x { left: 50%; top: 18px; transform: translateX(-50%); width: 26px; height: 40px; padding: 0; border: 0; border-radius: 5px; background: #fff; color: #000; cursor: pointer; font: 400 22px/40px 'ApercuPro', Helvetica, Arial, sans-serif; }
+    .pd .ub-nav { height: 69px; padding-top: 20px; }
+    .pd .ub-nav a { top: 20px; }
+    .pd-n { margin: 85px 0 0 var(--gm); font-weight: 400; font-size: 50px; line-height: 45px; min-height: 90px; }
+    .pd-body { position: relative; margin-top: 89px; min-height: 340px; padding: 0 0 57px calc(var(--gm) + 2 * var(--gp)); }   /* sichtbarer Abstand Vita-Ende zu weitere Partner dreifach (22 → 66 px) */
+    .pd-c, .pd-v { width: calc(5 * var(--gp) - var(--gg)); margin: 0; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 36px; letter-spacing: -.05em; }
+    .pd-v { list-style: none; margin-top: 72px; padding: 0; }
+    .pd-c[hidden] + .pd-v { margin-top: 0; }
+    .pd-v li::before { content: '* '; }
+    .pd-img { position: absolute; top: 0; left: calc(var(--gm) + 8 * var(--gp)); width: calc(2 * var(--gp) - var(--gg)); aspect-ratio: 227 / 340; object-fit: cover; background: #333; display: block; }
+    .pd-light { position: relative; display: flex; flex-direction: column; background: var(--bg); color: #000; padding: 15px 0 0; }   /* Höhe folgt dem Inhalt: Karten im Fluss, Footer 64 px darunter (wie die Teaser) */
+    .pd-light h3 { margin: 0 0 0 var(--gm); font-weight: 500; font-size: 30px; line-height: 40px; }
+    .pd-cards { position: relative; margin-top: -34px; height: calc(48px + 85px + (2 * var(--gp) - var(--gg)) * 340 / 227); }   /* Kartenkopf auf der Höhe der Überschrift (21 px), Höhe = Texte + Abstand + Foto */
+    .pd-card { cursor: pointer; position: absolute; left: calc(var(--gm) + var(--c) * var(--gp)); width: calc(2 * var(--gp) - var(--gg)); font-size: 18px; line-height: 24px; }
+    .pd-card b { display: block; font-weight: 500; line-height: 24px; }
+    .pd-card a { display: inline-block; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; cursor: pointer; }
+    .pd-card img, .pd-card .ph { margin-top: 85px; width: 100%; aspect-ratio: 227 / 340; object-fit: cover; display: block; background: #d9d6d1; cursor: pointer; }
+    .pd .ft { position: static; margin: 64px 20px 0; padding: 0 0 21px; justify-content: space-between; color: #000; font-family: 'ApercuPro Mono', monospace; letter-spacing: -.05em; }
+    .ub-team .nl .nm { cursor: pointer; }
+    /* ── Links: zwei Unterstreichungen für die ganze Seite ── .ln dünn (Fließtext, Mono-Links) · .ln-b kräftig (Menü, große Texte)    (steht nach .site a, sonst gewinnt dessen text-decoration: none) */
+    :root { --ul1: 1px; --ulo1: 4px; --ul2: 2px; --ulo2: 7px; }
+    .ln, .tag.more, .ub-more a, .ls-more a, .ub-dark .iv a, .pd-c a, .pd-card a { text-decoration: underline; text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); }
+    .ln-b, .ub-nav a.on, .ub-nav a:not(.on):hover, .ub-lead a { text-decoration: underline; text-decoration-thickness: var(--ul2); text-underline-offset: var(--ulo2); }
+    .ad .ln, .menu-foot .ln { text-decoration: none; }   /* Adressblock: in Ruhe keine Unterstreichung, bei Hover Linie (Straße, Telefon, Mail sind Links) */
+    @media (hover: hover) {
+      .ad a.ln:hover, .ad .ln a:hover, .menu-foot a.ln:hover, .menu-foot .ln a:hover { text-decoration: underline; text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); }
+    }
+    @media (hover: hover) {   /* unterstrichener Link: Linie verschwindet beim Hover (aktiver Submenü-Punkt bleibt markiert) */
+      .ln:hover, .pd-card:hover a, .tag.more:hover, .ub-more a:hover, .ls-more a:hover, .ub-dark .iv a:hover, .pd-c a:hover, .pd-card a:hover, .ln-b:hover, .ub-lead a:hover { text-decoration: none; }
+    }
+    /* ── Über uns · Haltung (Figma 313:8354): Bild Spalte 1–5, Spalte 6 frei, Text Spalte 7–10 ── */
+    .hl-row { display: grid; grid-template-columns: calc(5 * var(--gp) - var(--gg)) 1fr; column-gap: calc(var(--gp) + var(--gg)); align-items: start; padding: 0 var(--gm); margin-top: 172px; }
+    .hl-img { display: block; width: 100%; height: auto; aspect-ratio: 676 / 452; object-fit: cover; }
+    .hl-t { max-width: calc(4 * var(--gp) - var(--gg)); }   /* Text Spalte 7–10 */
+    .hl-t h2 { margin: 0; font-weight: 500; font-size: 40px; line-height: 50px; }
+    .hl-t h3 { max-width: calc(5 * var(--gp) - var(--gg)); margin: 41px 0 0; font-weight: 500; font-size: 30px; line-height: 40px; }
+    .hl-t h2 + h3, .hl-t h2 + p { margin-top: 74px; }   /* Abstand nach der Hauptfrage, 20 % weniger (vorher 93 px) */
+    .hl-t p + h3 { margin-top: 82px; }                   /* nach dem Absatz doppelter Abstand zur nächsten Frage (vorher 41 px) */
+    .hl-t p { margin: 17px 0 0; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 36px; letter-spacing: -.05em; }
+    .hl-t p + p { margin-top: 36px; }
+    .hl-dark { margin-top: 360px; }
+    /* ── Über uns · Leistung (Figma 313:9245): Reiter Spalte 1–3, Text 4–7, Spalte 8 frei, Bild 9–12 ── */
+    .ls-lead { max-width: calc(8 * var(--gp) - var(--gg)); margin: 72px 0 0; padding: 0 var(--gm); font-weight: 500; font-size: 40px; line-height: 50px; }
+    .ls-more { margin: 33px 0 0; padding: 0 var(--gm); font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 24px; letter-spacing: -.05em; }
+    .ls-more a { cursor: pointer; }
+    .ls-row { display: grid; grid-template-columns: calc(3 * var(--gp) - var(--gg)) calc(4 * var(--gp) - var(--gg)) 1fr;   /* Tabs Spalte 1 (x 20), Fließtext eine Rasterspalte weiter links (Spalte 4, x 372,5), Bild x 960 */ column-gap: var(--gg); align-items: start; margin-top: 93px; padding: 0 var(--gm); }
+    .ls-tabs { list-style: none; margin: 0; padding: 0; }
+    .ls-tabs li + li { margin-top: 6px; }
+    .ls-tabs button { position: relative; display: block; padding: 0 0 0 35px; border: 0; background: none; color: #6e6e6e; font: 500 40px/52px 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; transition: color .2s ease; }
+    .ls-tabs button.on { color: #000; cursor: default; }
+    .ls-tabs button.on::before { content: ''; position: absolute; left: 0; top: 18px; width: 15px; height: 15px; border-radius: 50%; background: #000; }
+    @media (hover: hover) { .ls-tabs button:hover { color: #000; } }
+    .ls-t { margin: 0; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 36px; letter-spacing: -.05em; }
+    .ls-img { display: block; justify-self: end; width: calc(4 * var(--gp) - var(--gg)); height: auto; aspect-ratio: 453 / 305; object-fit: cover; }
+    .ls-dark { margin-top: 56px; }
+    .ls-dark h2 { max-width: calc(3 * var(--gp) - var(--gg)); }
+    /* ── Über uns · Referenzen (Figma 331:16718): Tabelle, Hover zeigt Bild ──
+       Spalten: Titel 1–4, Jahr 5, Ort 6, Typologie 7–8, BauherrIn 9–11, Link 12 */
+    .rf { margin-top: 144px; font-size: 18px; }
+    .rf-h, .rf-r { display: grid; grid-template-columns: calc(4 * var(--gp) - var(--gg)) calc(var(--gp) - var(--gg)) calc(var(--gp) - var(--gg)) calc(2 * var(--gp) - var(--gg)) calc(3 * var(--gp) - var(--gg)) 1fr; column-gap: var(--gg); align-items: center; padding: 0 var(--gm); }
+    .rf-h { padding-bottom: 9px; border-bottom: 1px solid #000; font-weight: 500; line-height: 26px; }
+    .rf-r { position: relative; min-height: 79px; border-bottom: 1px solid #000; font-family: 'ApercuPro Mono', monospace; line-height: 20px; letter-spacing: -.05em; transition: background .15s ease; }
+    .rf-r > span { padding: 10px 0; }
+    .rf-r .rf-l a { margin-right: 10px; cursor: pointer; }
+    .rf-r img { position: absolute; z-index: 2; top: 0; left: calc(var(--gm) + 4 * var(--gp)); width: calc(3 * var(--gp) - var(--gg)); aspect-ratio: 358 / 238; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+    @media (hover: hover) {
+      .rf-r:hover { background: #9e9d94; border-bottom-color: #9e9d94; }
+      .rf-r:hover img { opacity: 1; }
+    }
+    .rf-dark { margin-top: 232px; }
+    .rf-dark h2 { max-width: calc(3 * var(--gp) - var(--gg)); }
+    @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {   /* Über uns Büro nach Figma (web_einzueins_büro_team), nur Desktop */
+      .ub-nav a { font-family: 'ApercuPro Mono', monospace; font-weight: 400; font-size: 18px; line-height: 36px; letter-spacing: -.05em; }
+      .ub-team .names { letter-spacing: -.05em; }
+      .site.ub-on .hdr .band { height: 40px; }   /* Leiste wie die schmale Leiste der Projekteseite */
+      .ub .ub-nav { position: sticky; top: 40px; z-index: 5; height: 58px; margin: 78px 0 9px; padding-top: 0; background: var(--bg); }   /* Submenü schnappt unter der Kopfzeile ein und bleibt fix; Gesamthöhe 145 px wie vorher, Inhalt springt nicht */
+      .ub .ub-nav a { top: 18px; text-transform: uppercase; }   /* eingeschnappt doppelter Abstand zur Kopfzeile (18 statt 4 px), Versalien wie Hauptmenü */
+      .ub-team { grid-template-columns: calc(7 * var(--gp) - var(--gg)) calc(var(--gp) - var(--gg)) 1fr; }   /* Bild links über 7 Rasterspalten, Personen rechts ab Spalte 9 (x 960) */
+      .ub-show { grid-column: 1; grid-row: 1; position: sticky; top: 98px; }
+      .ub-team .names { grid-column: 3; grid-row: 1; }   /* Teambild schnappt beim Scrollen der Namen direkt unter dem Submenü ein (40 + 58 px) */
+      .ub-lead { font-size: 48px; line-height: 50px; }
+      .ub-lead.l1 { margin-top: 93px; padding-right: calc(91px + var(--gp)); }   /* eine Spalte weniger rechts: Breite 1212 bei 1440, wie der Intro-Text der Projektseite */
+      .ub-lead.l2 { padding-right: calc(91px + var(--gp)); }                      /* gleiche Breite wie l1: eine Spalte weniger rechts */
+      .ls-more { margin-top: 34.5px; }                            /* Abstand halbiert (69 auf 34,5) zwischen Leistung-Satz und "Mehr lesen"; Absatz steht jetzt im ausgeklappten Text */
+      .hl-t h3 + p { margin-top: 53px; }                          /* Antwort ('Weil es sonst…') mit einer Leerzeile Abstand (17 + 36 px) zur Frage */
+      .ub-dark h2, .pd-light h3, .hl-t h2, .hl-t h3, .ls-lead { font-weight: 400; font-size: 48px; line-height: 50px; }   /* Apercu 30/40 Medium wird überall Apercu Regular 48/50 (Figma ned med 48) */
+      .ls-tabs button { font: 400 48px/50px 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+      .ls-tabs button.on::before { top: 17px; }
+      .ub-team .names { text-align: left; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 36px; }
+      .ub-team h3 { font-weight: 700; font-size: 18px; line-height: 36px; }
+      .ub-team .nl .nm { padding: 0; }
+      .ub-team .nl .nm::after { right: auto; left: 0; top: 10px; width: 15px; height: 15px; }
+      .ub-team .names .nm:hover { padding: 0 0 0 32px; }   /* Punkt links, Name rückt 32 px nach rechts */
+      .ub-team .nl .nm { transition: color .2s ease, padding-left .25s var(--ease); }                       /* Name gleitet statt zu springen */
+      .ub-team .nl .nm::after { transition: opacity .05s linear; }                                         /* beim Verlassen Punkt sofort weg: sonst überdeckt er den zurückgleitenden Namen */
+      .ub-team .names .nm:hover::after { transition: opacity .2s ease .08s; }                              /* beim Hover erscheint der Punkt, sobald der Name Platz gemacht hat */
+    }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+      .kt { z-index: 40; }
+      .ub { display: block; z-index: 40; }
+      /* Über uns mobil (Figma 313:10502, Werte minus 40 px Statusleiste) */
+      .ub-nav { height: auto; padding: 0 16px 12px; margin-top: 88px; display: flex; flex-wrap: wrap; column-gap: 39px; position: sticky; top: calc(86 * var(--u)); z-index: 5; background: var(--bg); }   /* Submenü bleibt unter der Kopfzeile stehen */
+      .ub-nav a { position: static; font-size: 30px; line-height: 40px; }
+      :root { --ulo2: 6px; }
+      .ub-h { display: none; }   /* Handy: Headline eins:eins = Teamarbeit entfällt */
+      .ub-lead { padding: 0 38px 0 17px; font-size: 24px; line-height: 30.6px; }   /* Zeilenabstand 15 % kleiner */
+      .ub-lead.l1 { margin-top: 153px; }   /* rückt an die Stelle der entfallenen Headline */
+      .ub-lead a { text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); }
+      .ub-team { display: flex; flex-direction: column; align-items: stretch; padding: 0; margin-top: 44px; }
+      .ub-show { order: -1; margin: 0 16px; }
+      .ub-team .names { text-align: left; margin: 50px 0 0 17px; }
+      .ub-team h3 + p { margin-top: 10px; }
+      .ub-team p + h3 { margin-top: 21px; }
+      .ub-team h3.tm + p { margin-top: 10px; }
+      .ub-team .nl .nm, .ub-team .names .nm:hover { padding: 0 0 0 4px; }
+      .ub-team .nl .nm::after { display: none; }                         /* Touch: kein Hover-Zustand */
+      .ub-team .names:has(.nm:hover) .nm { color: inherit; }
+      .ub-lead.l2 { margin-top: 181px; padding-right: 38px; }
+      .ub-wp { width: calc(100% - 32px); margin: 32px 16px 0; aspect-ratio: 364 / 242; }
+      .ub-more { margin: 16px 16px 0; gap: 13px; }
+      .ub-more::before { width: 13px; height: 13px; margin-top: 4px; }
+      .ub-dark { margin-top: 209px; height: auto; padding: 15px 0 calc(env(safe-area-inset-bottom) + 16px); }
+      .ub-dark h2 { position: static; margin: 0 54px 0 27px; font-size: 40px; line-height: 50px; }
+      .ub-dark .iv { position: static; width: auto; margin: 14px 27px 0; }
+      .ub-dark .iv img { width: 100%; height: auto; aspect-ratio: 340 / 227; margin-top: 52px; }
+      .ub-dark .ft { position: static; margin: 145px 16px 0; padding: 0; gap: 36px; }
+      .ub-dark .ft .ad { font-size: 16px; }
+      /* Referenzen mobil (abgeleitet, kein Figma): je Referenz ein Block, Titel oben, Daten darunter, kein Hover-Bild */
+      .rf { margin-top: 89px; font-size: 16px; }
+      .rf-h { display: none; }
+      .rf-r { display: flex; flex-wrap: wrap; column-gap: 16px; min-height: 0; padding: 16px; border-top: 0; }
+      .rf-r:first-child { border-top: 1px solid #000; }
+      .rf-r > span { padding: 0; line-height: 24px; }
+      .rf-r .rf-t { flex: 0 0 100%; margin-bottom: 8px; font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 18px; letter-spacing: 0; }
+      .rf-r .rf-b { flex: 0 0 100%; }
+      .rf-r .rf-l { flex: 0 0 100%; margin-top: 8px; }
+      .rf-r img { display: none; }
+      .rf-dark { margin-top: 120px; height: auto; }
+      .rf-dark h2 { max-width: none; margin: 7px 16px 0; font-size: 30px; line-height: 40px; }
+      .rf-dark .iv { margin: 67px 16px 0; }
+      .rf-dark .iv img { margin-top: 52px; }
+      /* Leistung mobil (Figma 328:16541): Einleitung, Reiter, Text, Bild */
+      .ls-lead { max-width: none; margin-top: 89px; padding: 0 16px; font-weight: 400; font-size: 30px; line-height: 40px; }
+      .ls-more { margin-top: 40px; padding: 0 16px; font-size: 18px; line-height: 36px; }
+      .ls-row { display: block; margin-top: 106px; padding: 0 16px; }
+      .ls-tabs li + li { margin-top: 6px; }
+      .ls-tabs button { padding-left: 25px; font-weight: 400; font-size: 30px; line-height: 40px; }
+      .ls-tabs button.on::before { top: 12px; }
+      .ls-t { margin-top: 23px; font-size: 18px; }
+      .ls-img { width: 100%; margin-top: 162px; aspect-ratio: 362 / 244; }
+      .ls-dark { margin-top: 21px; height: auto; }
+      .ls-dark h2 { max-width: none; margin: 7px 16px 0; font-size: 30px; line-height: 40px; }
+      .ls-dark .iv { margin: 67px 16px 0; }
+      /* Haltung mobil (Figma 320:15805, minus 40 px Statusleiste): Titel, Bild, Fragen */
+      .hl-row { display: flex; flex-direction: column; padding: 0 16px; margin-top: 89px; }
+      .hl-t { display: contents; }
+      .hl-t h2 { order: 0; font-size: 30px; line-height: 40px; }
+      .hl-img { order: 1; margin-top: 12px; aspect-ratio: 362 / 241; }
+      .hl-t h3, .hl-t p { order: 2; }
+      .hl-t h3, .hl-t h2 + h3 { max-width: none; margin-top: 58px; }
+      .hl-t p { margin-top: 10px; font-size: 18px; }
+      .hl-t p + p { margin-top: 36px; }
+      .hl-t h2 + h3, .hl-t h2 + p { margin-top: 115px; }   /* 20 % weniger (vorher 144 px) */
+      .hl-t p + h3 { margin-top: 116px; }                    /* doppelt (vorher 58 px) */   /* großer Abstand vor „Warum muss…“ (Bild → erste Frage) */
+      .hl-dark { margin-top: 180px; height: auto; }
+      /* Person-Overlay mobil: Kopfzeile eins : eins bleibt oben (wie Menü offen), × schließt */
+      .pd-top { display: none; }
+      .pd .ub-nav { height: auto; margin-top: 88px; padding-top: 0; background: #000; }
+      .pd .ub-nav a { top: auto; }
+      .pd-n { margin: 60px 16px 0; font-size: 40px; line-height: 42px; min-height: 0; }
+      .pd-body { display: flex; flex-direction: column; margin-top: 32px; min-height: 0; padding: 0 16px 132px; }
+      .pd-img { position: static; order: -1; width: 66%; margin-bottom: 32px; }
+      .pd-c, .pd-v { width: auto; max-width: none; font-size: 16px; line-height: 28px; }
+      .pd-v { margin-top: 28px; }
+      .pd-light { min-height: 0; padding: 15px 16px calc(env(safe-area-inset-bottom) + 16px); }
+      .pd-light h3 { margin: 0; }
+      .pd-cards { position: static; height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 16px; margin-top: 24px; }
+      .pd-card { position: static; width: auto; font-size: 16px; }
+      .pd-card img, .pd-card .ph { width: 100%; margin-top: 16px; }
+      .pd .ft { position: static; margin: 96px 0 0; padding: 0; gap: 36px; }
+      .pd .ft .ad { font-size: 16px; }
+      .site.pd-open .mh { background: #000; }
+      .site.pd-open .mh .wm { filter: none; }
+      .site.pd-open .mh .mbtn i { display: none; }
+      .site.pd-open .mh .mbtn::before { content: '\00d7'; font: 400 calc(22 * var(--u))/calc(40 * var(--u)) 'ApercuPro', Helvetica, Arial, sans-serif; }
+      .kt-h { display: none; }
+      .kt-c { display: block; padding: 0; flex: none; }
+      .kt-c .pt { display: none; }
+      .kt footer.ft { position: absolute; inset: calc(86 * var(--u)) 0 0 0; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; padding: 0 var(--pad); font-size: 16px; pointer-events: none; }   /* Kontakt Handy wie Desktop: Adressblock mittig im Freiraum zwischen Kopfzeile (86 u) und Fensterunterkante */
+      .kt .ft .ad { align-self: stretch; pointer-events: auto; transform: translateY(calc(-0.1 * (100svh - 86 * var(--u)))); }   /* optische Mitte: 10 % der Freiraumhöhe über der geometrischen Mitte, wie Desktop */
+      .kt footer.ft .lk { position: absolute; left: var(--pad); right: var(--pad); width: auto; bottom: calc(env(safe-area-inset-bottom) + 16 * var(--u)); pointer-events: auto; }   /* Datenschutz und Impressum bleiben unten */
+    }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy: Mono einheitlich 16 px */
+      .tag, .ftog, .ub-dark .iv, .hl-t p, .ub-more, .ls-more, .ls-t, .ft .ad, .ub-dark .ft .ad, .pd .ft .ad { font-size: 16px; }
+      .tag.more { letter-spacing: -.05em; }
+    }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy: Desktop-Änderungen nachgezogen (Submenü, Schnitte, Namen, Abstand Frage/Antwort) */
+      .ub-nav { column-gap: 24px; }
+      .ub-nav a { font-family: 'ApercuPro Mono', monospace; font-weight: 400; font-size: 16px; line-height: 36px; letter-spacing: -.05em; text-transform: uppercase; }   /* Submenü Mono 16 Versalien wie Desktop */
+      .ub-h, .hl-t h2, .hl-t h3, .ub-dark h2, .rf-dark h2, .ls-dark h2, .ls-lead { font-weight: 400; }   /* kein Apercu Medium mehr, wie Desktop */
+      .ub-team h3 { font-family: 'ApercuPro Mono', monospace; font-weight: 700; font-size: 16px; line-height: 36px; letter-spacing: -.05em; }
+      .ub-team .names { font-family: 'ApercuPro Mono', monospace; font-size: 16px; line-height: 36px; letter-spacing: -.05em; }
+      .hl-t h3 + p { margin-top: 46px; }   /* Leerzeile zwischen Frage und Antwort wie Desktop */
+    }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy: Textblöcke rechts eine Spalte schmaler (Intro, Fließtexte, Haltung, Leistung, Personen) */
+      :root { --mcol: calc((100vw - 22px) / 12); }
+      .ub-lead, .ub-lead.l2 { padding-right: calc(38px + var(--mcol)); }
+      .ls-lead { padding-right: calc(16px + var(--mcol)); }
+      .ls-more, .ls-t, .hl-t h3, .hl-t p, .pd-c, .pd-v { margin-right: var(--mcol); }
+    }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {   /* Handy-Fußzeile: ZT an GmbH, Straße an Hausnummer, Impressum rechts außen */
+      .ft .ad .r1 .zt, .menu-foot .r1 .zt { margin-left: auto; }
+      .ft .ad .r1 span:last-child, .menu-foot .r1 span:last-child { margin-left: 0; }
+      .ft .ad .ln.sp, .menu-foot .ln.sp { justify-content: flex-end; gap: .55em; }
+      .ft .ad .ln.sp span:first-child, .menu-foot .ln.sp span:first-child { margin-left: auto; }
+      .ft .ad .ln.sp span:last-child, .menu-foot .ln.sp span:last-child { margin-left: 0; }
+      .ft .lk { width: 100%; justify-content: space-between; gap: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ask .w i, .ask.out { transition-duration: .01s !important; transition-delay: 0s !important; }
+      .hdr .big, .hdr .m, .ftog, .pg { transition-duration: .01s !important; transition-delay: 0s !important; }
+      .half, .colon7, .fwrap, .site .bk::after { transition-duration: .01s !important; transition-delay: 0s !important; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- WORDMARK -->
-<div class="wordmark">
-<svg width="1408" height="162" viewBox="0 0 1408 162" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_945_10018)">
-<path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z" fill="#231F20"/>
-<path d="M211.774 2.49219V159.508H185.728V2.49219H211.774Z" fill="#231F20"/>
-<path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z" fill="#231F20"/>
-<path d="M521.527 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.188 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.188 138.323C493.002 138.323 502.303 130.223 502.303 113.712C502.303 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.527 23.9885Z" fill="#231F20"/>
-<path d="M1020.42 86.6077H905.697C907.247 115.581 921.51 138.323 949.726 138.323C972.67 138.323 984.453 127.731 993.135 108.415L1016.08 118.385C1001.51 148.915 981.972 162 949.726 162C902.286 162 879.031 123.058 879.031 81C879.031 38.9423 902.286 0 949.726 0C997.165 0 1020.42 35.5154 1020.42 74.4577V86.6077ZM907.247 62.9308H993.135C988.484 40.5 974.841 23.6769 949.726 23.6769C924.61 23.6769 911.898 40.1885 907.247 62.9308Z" fill="#231F20"/>
-<path d="M1090.8 2.49219V159.508H1064.76V2.49219H1090.8Z" fill="#231F20"/>
-<path d="M1261.03 159.508H1234.98V55.7654C1234.98 34.2692 1225.37 23.6769 1208.01 23.6769C1184.75 23.6769 1163.36 50.1577 1163.36 93.7731V159.508H1137.31V2.49231H1163.36V31.4654C1174.83 11.2154 1193.44 0 1215.14 0C1243.67 0 1261.03 17.7577 1261.03 48.9115V159.508Z" fill="#231F20"/>
-<path d="M1400.56 23.9885L1382.88 39.2538C1372.65 28.0385 1365.21 23.6769 1354.36 23.6769C1343.51 23.6769 1335.45 30.8423 1335.45 43.6154C1335.45 71.9654 1408 66.0462 1408 112.154C1408 143.619 1387.85 162 1356.22 162C1324.59 162 1305.99 140.815 1297.93 119.631L1319.94 107.481C1326.76 124.304 1338.86 138.323 1356.22 138.323C1372.03 138.323 1381.33 130.223 1381.33 113.712C1381.33 84.4269 1309.4 94.3961 1309.4 43.3038C1309.4 19.0038 1327.07 0 1355.29 0C1374.51 0 1389.71 8.41154 1400.56 23.9885Z" fill="#231F20"/>
-<path d="M566.006 2.49219H670.808V13.7076L596.703 135.831H673.599V159.508H561.976V148.292L635.771 26.1691H566.006V2.49219Z" fill="#231F20"/>
-<path d="M714.527 2.49219H740.573V106.235C740.573 127.731 750.185 138.323 767.548 138.323C790.803 138.323 812.197 111.842 812.197 68.2268V2.49219H838.243V159.508H812.197V130.535C800.725 150.785 782.121 162 760.417 162C731.891 162 714.527 144.242 714.527 113.088V2.49219Z" fill="#231F20"/>
-</g>
-<defs>
-<clipPath id="clip0_945_10018">
-<rect width="1408" height="162" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-</div>
+  <main class="stage" id="stage">
+    <a class="half" id="halfL" href="#wohnbau"><span class="shade"></span></a>
+    <a class="half" id="halfR" href="#klimaschutz"><span class="shade"></span></a>
+  </main>
+  <div class="colon7" id="colon" aria-hidden="true"></div>
+  <div class="ask" id="ask"><p id="askText"></p></div>
 
-<!-- NAV -->
-<nav>
-  <span class="nav-tagline">Zukunft gestalten</span>
-  <div class="nav-group">
-    <a class="nav-item active" href="#"><span class="bracket">[ ]</span> Architektur</a>
-    <a class="nav-item" href="#"><span class="bracket">[ ]</span> Forschung</a>
-    <a class="nav-item" href="#"><span class="bracket">[ ]</span> Büro</a>
-    <a class="nav-item" href="#"><span class="bracket">[ ]</span> Kontakt</a>
-    <a class="nav-external" href="#">→ HABITAT 2030</a>
-  </div>
-</nav>
-
-<!-- MAIN -->
-<div class="main">
-
-  <!-- SENTENCE -->
-  <div class="sentence">
-    <span>Wir planen</span>
-    <span class="slot" onclick="toggleGroup(1)">
-      <span class="slot-label" id="label1"><span class="text-current">lebenswerten Wohnraum</span><span class="text-next"></span></span>
-      <span class="chevron" id="chevron1">&#8964;</span>
-    </span>
-    <span class="slot" onclick="toggleGroup(2)">
-      <span class="slot-label" id="label2"><span class="text-current">für Kommunen</span><span class="text-next"></span></span>
-      <span class="chevron" id="chevron2">&#8964;</span>
-    </span>
-  </div>
-
-  <!-- TAG GROUPS -->
-  <div class="tag-groups">
-
-    <!-- Gruppe 1 — Was -->
-    <div class="tag-group" id="group1">
-      <span class="tag active" onclick="selectTag(1, this, 'lebenswerten Wohnraum')">lebenswerten Wohnraum</span>
-      <span class="tag" onclick="selectTag(1, this, 'langlebige Gebäude')">langlebige Gebäude</span>
-      <span class="tag" onclick="selectTag(1, this, 'ökobilanziert')">ökobilanziert</span>
-      <span class="tag" onclick="selectTag(1, this, 'ressourcenschonend')">ressourcenschonend</span>
-      <span class="tag" onclick="selectTag(1, this, 'im Einklang mit der Natur')">im Einklang mit der Natur</span>
-      <span class="tag" onclick="selectTag(1, this, 'konsequent nachhaltig')">konsequent nachhaltig</span>
-      <span class="tag" onclick="selectTag(1, this, 'mit Klimanachweis')">mit Klimanachweis</span>
-      <span class="tag" onclick="selectTag(1, this, 'inklusiv')">inklusiv</span>
-      <span class="tag" onclick="selectTag(1, this, 'partizipativ')">partizipativ</span>
-      <span class="tag" onclick="selectTag(1, this, 'altersgerecht')">altersgerecht</span>
-      <span class="tag" onclick="selectTag(1, this, 'Baukosten-optimiert')">Baukosten-optimiert</span>
-      <span class="tag" onclick="selectTag(1, this, 'regional verankert')">regional verankert</span>
-      <span class="tag" onclick="selectTag(1, this, 'urban verdichtet')">urban verdichtet</span>
+  <section class="site" id="site" aria-hidden="true">
+    <header class="mh" id="mh">
+      <a class="wm wl" id="mBack" href="#" aria-label="eins, zurück zur Startbühne"><img src="img/Group 233-pad.svg" alt="eins"></a>
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mmenu"><i></i><i></i></button>
+      <span class="wm wr"><img src="img/Group 233-pad.svg" alt="eins"></span>
+    </header>
+    <div class="mmenu" id="mmenu" aria-hidden="true">
+      <a class="m-link" href="#projekte">Projekte</a>
+      <a class="m-link" href="#buero">Über uns</a>
+      <a class="m-link" href="#kontakt">Kontakt</a>
+      <a class="m-habitat" href="#">Habitat 2030</a>
+      <div class="menu-foot">
+        <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+        <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+        <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+        <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+        <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+      </div>
+    </div>
+    <header class="hdr" id="hdr">
+      <span class="band"></span>
+      <span class="bar" id="hbar"></span>
+      <svg class="big" id="big" viewBox="0 0 1438 185" aria-hidden="true"><path d="M155.389 109.608H40.6655C42.2158 138.581 56.4788 161.323 84.6946 161.323C107.639 161.323 119.422 150.731 128.104 131.415L151.048 141.385C136.475 171.915 116.941 185 84.6946 185C37.2548 185 14 146.058 14 104C14 61.9423 37.2548 23 84.6946 23C132.134 23 155.389 58.5154 155.389 97.4577V109.608ZM42.2158 85.9308H128.104C123.453 63.5 109.81 46.6769 84.6946 46.6769C59.5794 46.6769 46.8668 63.1885 42.2158 85.9308Z"/><path d="M225.774 25.4923V182.508H199.728V25.4923H225.774Z"/><path d="M395.999 182.508H369.953V78.7654C369.953 57.2692 360.341 46.6769 342.978 46.6769C319.723 46.6769 298.329 73.1577 298.329 116.773V182.508H272.283V25.4923H298.329V54.4654C309.801 34.2154 328.405 23 350.109 23C378.635 23 395.999 40.7577 395.999 71.9115V182.508Z"/><path d="M535.527 46.9885L517.854 62.2538C507.622 51.0385 500.18 46.6769 489.328 46.6769C478.476 46.6769 470.414 53.8423 470.414 66.6154C470.414 94.9654 542.969 89.0462 542.969 135.154C542.969 166.619 522.815 185 491.188 185C459.562 185 440.958 163.815 432.896 142.631L454.911 130.481C461.732 147.304 473.825 161.323 491.188 161.323C507.002 161.323 516.303 153.223 516.303 136.712C516.303 107.427 444.369 117.396 444.369 66.3038C444.369 42.0038 462.042 23 490.258 23C509.482 23 524.675 31.4115 535.527 46.9885Z"/><path d="M1034.42 109.608H919.697C921.247 138.581 935.51 161.323 963.726 161.323C986.67 161.323 998.453 150.731 1007.13 131.415L1030.08 141.385C1015.51 171.915 995.972 185 963.726 185C916.286 185 893.031 146.058 893.031 104C893.031 61.9423 916.286 23 963.726 23C1011.17 23 1034.42 58.5154 1034.42 97.4577V109.608ZM921.247 85.9308H1007.13C1002.48 63.5 988.841 46.6769 963.726 46.6769C938.61 46.6769 925.898 63.1885 921.247 85.9308Z"/><path d="M1104.8 25.4923V182.508H1078.76V25.4923H1104.8Z"/><path d="M1275.03 182.508H1248.98V78.7654C1248.98 57.2692 1239.37 46.6769 1222.01 46.6769C1198.75 46.6769 1177.36 73.1577 1177.36 116.773V182.508H1151.31V25.4923H1177.36V54.4654C1188.83 34.2154 1207.44 23 1229.14 23C1257.67 23 1275.03 40.7577 1275.03 71.9115V182.508Z"/><path d="M1414.56 46.9885L1396.88 62.2538C1386.65 51.0385 1379.21 46.6769 1368.36 46.6769C1357.51 46.6769 1349.45 53.8423 1349.45 66.6154C1349.45 94.9654 1422 89.0462 1422 135.154C1422 166.619 1401.85 185 1370.22 185C1338.59 185 1319.99 163.815 1311.93 142.631L1333.94 130.481C1340.76 147.304 1352.86 161.323 1370.22 161.323C1386.03 161.323 1395.33 153.223 1395.33 136.712C1395.33 107.427 1323.4 117.396 1323.4 66.3038C1323.4 42.0038 1341.07 23 1369.29 23C1388.51 23 1403.71 31.4115 1414.56 46.9885Z"/><path d="M580.006 25.4922H684.808V36.7076L610.703 158.831H687.599V182.508H575.976V171.292L649.771 49.1691H580.006V25.4922Z"/><path d="M728.527 25.4922H754.573V129.235C754.573 150.731 764.185 161.323 781.548 161.323C804.803 161.323 826.197 134.842 826.197 91.2268V25.4922H852.243V182.508H826.197V153.535C814.725 173.785 796.121 185 774.417 185C745.891 185 728.527 167.242 728.527 136.088V25.4922Z"/></svg>
+      <a class="logo l" id="back" href="#" aria-label="eins, zurück zur Startbühne"><svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg></a>
+      <a class="m p on" href="#projekte">[<span class="bk">&nbsp;</span>] Projekte</a>
+      <a class="dots" id="dotsBack" href="#" aria-label="zurück zur Startbühne"></a>
+      <a class="m b" href="#buero">[<span class="bk">&nbsp;</span>] Über uns</a>
+      <a class="m k" href="#kontakt">[<span class="bk">&nbsp;</span>] Kontakt</a>
+      <a class="logo r" href="#" aria-label="eins"><svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg></a>
+      <button class="ftog" id="ftog" aria-expanded="false" aria-controls="fwrap"><span class="fa">[<span class="fx pl"><svg viewBox="0 0 8 8" aria-hidden="true"><path class="pp" d="M3 0h2v3h3v2H5v3H3V5H0V3h3z"/><rect class="mm" x="1" y="3" width="6" height="2"/></svg></span>]</span><span class="fn">Filter</span><span class="fm">[+]</span></button>
+    </header>
+    <div class="pg" id="pg"><div class="fscrim" id="fscrim"></div>
+      <div class="fbar"></div>
+    <div class="fwrap closed" id="fwrap"><div><div class="tags"><div class="tm"><a class="tag main" href="#architektur"><span class="ci"></span>Architektur</a><a class="tag main" href="#forschung"><span class="ci"></span>Forschung</a><a class="tag main" href="#thema"><span class="ci"></span>Themen</a></div><div class="tt"><div class="tg"><a class="tag" href="#holzbau">[<span class="bk">&nbsp;</span>]&nbsp;Holzbau</a><a class="tag" href="#quartier">[<span class="bk">&nbsp;</span>]&nbsp;Quartier</a><a class="tag" href="#baugruppe">[<span class="bk">&nbsp;</span>]&nbsp;Baugruppe</a><a class="tag" href="#wohnbau">[<span class="bk">&nbsp;</span>]&nbsp;Wohnbau</a><a class="tag" href="#bestand">[<span class="bk">&nbsp;</span>]&nbsp;Bestand</a></div><div class="tg"><a class="tag wrap2" href="#klimawandelanpassung">[<span class="bk">&nbsp;</span>]&nbsp;<span class="wr">Klimawandel&shy;anpassung</span></a><a class="tag" href="#klimaschutz">[<span class="bk">&nbsp;</span>]&nbsp;Klimaschutz</a><a class="tag" href="#kreislaufwirtschaft">[<span class="bk">&nbsp;</span>]&nbsp;Kreislaufwirtschaft</a><a class="tag" href="#partizipation">[<span class="bk">&nbsp;</span>]&nbsp;Partizipation</a><a class="tag" href="#prozessgestaltung">[<span class="bk">&nbsp;</span>]&nbsp;Prozessgestaltung</a></div><button class="tag more" id="moreBtn" type="button" aria-expanded="false">+ Mehr...</button></div></div></div></div>
+    <main class="gal" id="gal">
+      <div class="col" id="colG">
+        <div class="grid">
+<article class="it w" data-href="projekt/gleis-21.html" style="--o:1" data-tags="architektur thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b1.jpg" width="930" height="622" alt="Gleis 21" loading="lazy"><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">Gleis 21</span></article>
+<article class="it" style="--o:2" data-tags="architektur forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="3x0 (Bild folgt)"></div><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">3x0</span></article>
+<article class="it" data-href="projekt/klimademo.html" style="--o:3" data-tags="architektur forschung baugruppe klimaschutz"><img src="img/projekte/klimademo-titel.jpg" width="459" height="559" alt="Klimademo" loading="lazy"><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Klimademo</span></article>
+<article class="it w" style="--o:4" data-tags="architektur forschung thema quartier baugruppe wohnbau partizipation"><img src="img/projekte/b2.jpg" width="930" height="622" alt="die Hauswirtschaft" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="partizipation">Partizipation</i></span><span class="n">die Hauswirtschaft</span></article>
+<article class="it" style="--o:5;--c:#7a8e73" data-tags="forschung klimaschutz kreislaufwirtschaft"><img src="img/projekte/r1.jpg" width="459" height="559" alt="Re:Concrete" loading="lazy"><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Re:Concrete</span></article>
+<article class="it" style="--o:6;--c:#d8af57" data-tags="forschung klimawandelanpassung klimaschutz"><img src="img/projekte/r5.jpg" width="459" height="559" alt="HTK" loading="lazy"><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">HTK</span></article>
+<article class="it w" style="--o:7" data-tags="architektur thema holzbau baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b4.jpg" width="930" height="622" alt="Auenweide" loading="lazy"><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">Auenweide</span></article>
+<article class="it" style="--o:8;--c:#597384" data-tags="forschung quartier bestand"><img src="img/projekte/r7.jpg" width="459" height="559" alt="Stadtwandel" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span><span class="n">Stadtwandel</span></article>
+<article class="it" style="--o:9;--c:#597384" data-tags="architektur forschung quartier bestand"><img src="img/projekte/r6.jpg" width="459" height="559" alt="Transform_Ternitz" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span><span class="n">Transform_Ternitz</span></article>
+<article class="it w" style="--o:10" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimawandelanpassung klimaschutz kreislaufwirtschaft partizipation"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Wiener Luft (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i><i data-k="partizipation">Partizipation</i></span><span class="n">Wiener Luft</span></article>
+<article class="it" style="--o:11" data-tags="forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Kraisbau (Bild folgt)"></div><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Kraisbau</span></article>
+<article class="it" style="--o:12" data-tags="thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Planetare Grenzen (Bild folgt)"></div><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Planetare Grenzen</span></article>
+<article class="it w" style="--o:13" data-tags="architektur holzbau wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ott (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Ott</span></article>
+<article class="it" style="--o:14" data-tags="architektur thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Atmosphärenbilanz (Bild folgt)"></div><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">Atmosphärenbilanz</span></article>
+<article class="it" style="--o:15" data-tags="architektur thema bestand"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Bestandstransformation (Bild folgt)"></div><span class="t ts"><i data-k="bestand">Bestand</i></span><span class="n">Bestandstransformation</span></article>
+<article class="it w" style="--o:16" data-tags="architektur quartier wohnbau"><img src="img/projekte/lelac.jpg" width="930" height="622" alt="LeLac" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i></span><span class="n">LeLac</span></article>
+<article class="it" style="--o:17" data-tags="thema klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="RE:USE (Bild folgt)"></div><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span><span class="n">RE:USE</span></article>
+<article class="it" style="--o:18;--c:#d8af57" data-tags="architektur thema klimaschutz"><img src="img/projekte/r4.jpg" width="459" height="559" alt="Ökobilanzierung" loading="lazy"><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Ökobilanzierung</span></article>
+<article class="it w" style="--o:19" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b3.jpg" width="930" height="622" alt="vis à vis" loading="lazy"><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">vis à vis</span></article>
+<article class="it" style="--o:20;--c:#d8af57" data-tags="architektur thema baugruppe partizipation"><img src="img/projekte/r2.jpg" width="459" height="559" alt="Partizipation" loading="lazy"><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span><span class="n">Partizipation</span></article>
+<article class="it" style="--o:21" data-tags="thema baugruppe partizipation"><img src="img/projekte/soziokratie.jpg" width="459" height="559" alt="Soziokratie" loading="lazy"><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span><span class="n">Soziokratie</span></article>
+<article class="it w" style="--o:22" data-tags="architektur thema quartier baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b5.jpg" width="930" height="620" alt="Wohnprojekt Wien" loading="lazy"><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span><span class="n">Wohnprojekt Wien</span></article>
+<article class="it w" style="--o:23" data-tags="architektur holzbau quartier wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Mainz (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Mainz</span></article>
+<article class="it w" style="--o:24" data-tags="architektur forschung thema holzbau quartier wohnbau bestand klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ternitz (Bild folgt)"></div><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="bestand">Bestand</i><i data-k="klimaschutz">Klimaschutz</i></span><span class="n">Ternitz</span></article>
+        </div>
+        <div class="gfoot">
+<footer class="ft fl" style="--o:98"><div class="ad">
+        <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+        <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+        <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+        <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+        <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+      </div></footer>
+<footer class="ft fr" style="--o:99"><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
+        </div>
+      </div>
+    </main>
     </div>
 
-    <div class="group-divider"></div>
-
-
-    <!-- Gruppe 2 — Für wen -->
-    <div class="tag-group" id="group2">
-      <span class="tag active" onclick="selectTag(2, this, 'für Kommunen')">für Kommunen</span>
-      <span class="tag" onclick="selectTag(2, this, 'für Bauträger')">für Bauträger</span>
-      <span class="tag" onclick="selectTag(2, this, 'für Baugruppen')">für Baugruppen</span>
-      <span class="tag" onclick="selectTag(2, this, 'im Bestand')">im Bestand</span>
+    <div class="kt" id="kontakt" aria-hidden="true">
+      <header class="kt-h">
+        <a class="wm wl kt-back" href="#" aria-label="eins, zurück zur Startbühne"><img src="img/Group 233-pad.svg" alt="eins"></a>
+        <a class="m p" href="#projekte">[<span class="bk">&nbsp;</span>] Projekte</a>
+        <a class="cl kt-back" href="#" aria-label="zurück zur Startbühne"></a>
+        <a class="m b" href="#buero">[<span class="bk">&nbsp;</span>] Über uns</a>
+        <a class="m k on" href="#kontakt">[<span class="bk">&nbsp;</span>] Kontakt</a>
+        <a class="wm wr kt-back" href="#" aria-label="eins"><img src="img/Group 233-pad.svg" alt="eins"></a>
+      </header>
+      <div class="kt-c">
+        <span class="pt" aria-hidden="true"></span>
+      </div>
+      <footer class="ft"><div class="ad">
+          <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+          <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+          <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+          <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+          <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+          <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+        </div><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
     </div>
+    <div class="ub" id="ueber" aria-hidden="true">
+      <div class="ub-nav" role="navigation" aria-label="Über uns">
+        <a class="on" style="--c:0" href="#buero">Büro</a><a style="--c:2" href="#haltung">Haltung</a><a style="--c:4" href="#leistung">Leistung</a><a style="--c:6" href="#referenzen">Referenzen</a>
+      </div>
+      <div class="ub-sub" id="ubBuero">
+      <h2 class="ub-h">eins:eins = Teamarbeit</h2>
+      <p class="ub-lead l1">Das einszueins Kernteam besteht aus drei GesellschafterInnen und rund 25&nbsp;MitarbeiterInnen und wird projektbezogen durch interdisziplinäre und internationale KooperationspartnerInnen verstärkt.</p>
+      <section class="ub-team">
+        <div class="names">
+          <h3>Partner</h3>
+          <p class="nl"><span class="nm">Katharina Bayer</span><span class="nm">Markus Pendlmayr</span><span class="nm">Markus Zilker</span></p>
+          <h3 class="tm">Team</h3>
+          <p class="nl"><span class="nm">Ana Paraminski</span><span class="nm">Ananda Ehret</span><span class="nm">Annegret Haider</span><span class="nm">Claudia Postl</span><span class="nm">David Kraler</span><span class="nm">Dominik Fellinghauer</span><span class="nm">Elisa Moschner</span><span class="nm">Francesca Bocchini</span><span class="nm">Francesco Engelbert</span><span class="nm">Lisa Fleißner</span><span class="nm">Luca Kögler</span><span class="nm">Manuel Schröttle</span><span class="nm">Michael Dragschitz</span><span class="nm">Miriam Duarte</span><span class="nm">Miriam Pollak</span><span class="nm">Nairi Summhammer</span><span class="nm">Paula Brücke</span><span class="nm">Pea Sommer</span><span class="nm">Sarah Schoberleitner</span><span class="nm">Sebastian Pernegger</span><span class="nm">Tamara Kocic</span><span class="nm">Tina Selami</span><span class="nm">Ucup Kurniawan</span></p>
+        </div>
+        <div class="ub-show" id="ubShow" role="img" aria-label="Das einszueins Team und Büroalltag"><img src="img/ueberuns/slide-01.jpg" width="2000" height="1333" alt="" loading="eager" class=on><img src="img/ueberuns/slide-02.jpg" width="2000" height="1333" alt="" loading="lazy"><img src="img/ueberuns/slide-03.jpg" width="2000" height="1333" alt="" loading="lazy"><img src="img/ueberuns/slide-04.jpg" width="2000" height="1333" alt="" loading="lazy"><img src="img/ueberuns/slide-05.jpg" width="2000" height="1333" alt="" loading="lazy"><img src="img/ueberuns/slide-06.jpg" width="2000" height="1333" alt="" loading="lazy"><img src="img/ueberuns/slide-07.jpg" width="2000" height="1333" alt="" loading="lazy"><img src="img/ueberuns/slide-08.jpg" width="2000" height="1333" alt="" loading="lazy"></div>
+      </section>
+      <p class="ub-lead l2">Seit 2014 arbeiten wir im von uns geplanten Wohnprojekt Wien am Nordbahnhof. Neben der Büroarbeit setzen wir auf Engagement in Netzwerken wie <a href="https://www.habitat2030.at/" target="_blank" rel="noopener">Habitat 2030</a>, <a href="https://www.ig-architektur.at/" target="_blank" rel="noopener">IG Architektur</a> oder der <a href="https://www.gemeinsam-bauen-wohnen.org/" target="_blank" rel="noopener">Initiative für gemeinsam Bauen und Wohnen</a>.</p>
+      <img class="ub-wp" src="img/ueberuns/wohnprojekt.jpg" width="2400" height="1600" alt="Wohnprojekt Wien am Nordbahnhof" loading="lazy">
+      <p class="ub-more"><a href="#projekte">Mehr über das Projekt erfahren</a></p>
+      <section class="ub-dark">
+        <h2>Unsere Haltung</h2>
+        <div class="iv">Wie kann Planen und Bauen innerhalb der planetaren Grenzen gelingen?<br><a href="#haltung">Interview Lesen</a><img src="img/ueberuns/interview-partner.jpg" width="800" height="533" alt="Katharina Bayer, Markus Pendlmayr und Markus Zilker" loading="lazy"></div>
+        <footer class="ft"><div class="ad">
+          <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+          <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+          <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+          <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+          <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+        </div><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
+      </section>
+      </div>
+      <div class="ub-sub" id="ubHaltung" hidden>
+        <div class="hl-row">
+          <img class="hl-img" src="img/ueberuns/haltung.jpg" width="2000" height="1333" alt="Katharina Bayer, Markus Pendlmayr und Markus Zilker" loading="lazy">
+          <div class="hl-t">
+            <h2>Wie kann Planen und Bauen innerhalb der planetaren Grenzen gelingen?</h2>
+            <p>Weil es sonst irgendwann keine Gegenwart des Bauens mehr geben wird…</p>
+            <p>Und weniger pathetisch: Weil einfach kein Weg daran vorbeiführt wieder innerhalb der planetaren Grenzen zu handeln und Bauen eben ein großer Teil dessen ist, was dazu geführt hat die Belastungsgrenzen unseres Lebensraumes zu überschreiten.</p>
+            <h3>Was ist Dein überzeugendes Argument, das Menschen zum Umdenken bringt?</h3>
+            <p>Unser ökologischer Handabdruck in der Baubranche ist 100 bis 1000 mal größer als unser ökologischer Fußabdruck. Wir sind die, die einen konkreten, messbaren und erheblichen Unterschied machen können.</p>
+          </div>
+        </div>
+        <section class="ub-dark hl-dark">
+          <h2>Unsere Leistung</h2>
+          <div class="iv">Wohnbau als sozial- und stadt&shy;prägende Aufgabe ist Ausgangspunkt für unsere Archi&shy;tektur- und Forschungsarbeit im Bestand und Neubau.<br><a href="#leistung">Mehr Lesen</a><img src="img/ueberuns/leistung.jpg" width="2000" height="1333" alt="Gleis 21" loading="lazy"></div>
+          <footer class="ft"><div class="ad">
+          <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+          <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+          <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+          <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+          <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+        </div><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
+        </section>
+      </div>
+      <div class="ub-sub" id="ubLeistung" hidden>
+        <p class="ls-lead">Wohnbau als sozial- und stadt&shy;prägende Aufgabe ist Ausgangspunkt für unsere Archi&shy;tektur- und Forschungsarbeit im Bestand und Neubau.<span id="lsMore" hidden><br><br>Die Spezialisierung auf ökologisches Bauen, Partizipation und kooperative Quartiersentwicklung verbindet synergetisch unsere Erfahrungen, Interessen und Stärken. Unsere Kernkompetenz ist der kooperative und interdisziplinäre Planungs- und Forschungsansatz. Die frühzeitige Einbindung aller Beteilig&shy;ten ist Grundlage für Innovation und Transformation, ganzheitliche Konzepte und eine nachhaltige, integrative Architektur. Dabei können wir auf jahrelange Erfahrung und mit Projektabläufen, Prozessdesign und Kommunikation zurückgreifen.</span></p>
+        <p class="ls-more"><a id="lsMoreA" role="button" tabindex="0" aria-controls="lsMore" aria-expanded="false">Mehr lesen</a></p>
+        <div class="ls-row">
+          <ul class="ls-tabs" id="lsTabs"><li><button type="button" class="on" aria-pressed="true">Planung</button></li><li><button type="button" aria-pressed="false">Beratung</button></li><li><button type="button" aria-pressed="false">Partizipation</button></li><li><button type="button" aria-pressed="false">Forschung</button></li></ul>
+          <p class="ls-t" id="lsT">Wir bieten Architekturplanung für Bestand und Neubau von A-Z: Von der ersten Skizze bis zur Übergabe des fertig gestellten Gebäudes betreuen wir sämtliche Planungsphasen. Gerne übernehmen wir auch Generalplanungs- oder Projektsteuerungsleistungen. Gemeinsam mit ausgewählten Kooperationspartner:innen kümmern wir uns um Kosten, Termine, Behörden und koordinieren Fachplaner:innen und externe Expert:innen.</p>
+          <img class="ls-img" id="lsImg" src="img/ueberuns/leistung.jpg" width="2000" height="1333" alt="Gleis 21" loading="lazy">
+        </div>
+        <section class="ub-dark ls-dark">
+          <h2>Unsere Referenzen</h2>
+          <div class="iv">Projekte, Orte und BauherrInnen im Überblick<br><a href="#referenzen">Mehr Lesen</a><img src="img/projekte/b1.jpg" width="930" height="622" alt="Gleis 21" loading="lazy"></div>
+          <footer class="ft"><div class="ad">
+          <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+          <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+          <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+          <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+          <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+        </div><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
+        </section>
+      </div>
+      <div class="ub-sub" id="ubReferenzen" hidden>
+        <div class="rf" role="table" aria-label="Referenzen">
+          <div class="rf-h" role="row"><span role="columnheader">Projekttitel</span><span role="columnheader">Jahr</span><span role="columnheader">Ort</span><span role="columnheader">Typologie</span><span role="columnheader">BauherrIn</span><span role="columnheader">Link</span></div>
+          <div id="rfRows" role="rowgroup"></div>
+        </div>
+        <section class="ub-dark rf-dark">
+          <h2>Unser Büro</h2>
+          <div class="iv">einszueins=Teamarbeit<br><a href="#buero">Mehr Lesen</a><img src="img/ueberuns/team.jpg" width="2000" height="1333" alt="Team einszueins" loading="lazy"></div>
+          <footer class="ft"><div class="ad">
+          <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+          <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+          <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+          <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+          <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+        </div><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
+        </section>
+      </div>
+    </div>
+    <div class="pd" id="pd" role="dialog" aria-modal="true" aria-label="Person" aria-hidden="true">
+      <div class="pd-top">
+        <span class="lg l" aria-hidden="true"><svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg></span>
+        <a class="m p" href="#projekte">[<span class="bk">&nbsp;</span>] Projekte</a>
+        <button class="pd-x" id="pdX" type="button" aria-label="Schließen">&times;</button>
+        <a class="m b on" href="#buero">[<span class="bk">&nbsp;</span>] Über uns</a>
+        <a class="m k" href="#kontakt">[<span class="bk">&nbsp;</span>] Kontakt</a>
+        <span class="lg r" aria-hidden="true"><svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg></span>
+      </div>
+      <div class="ub-nav" role="navigation" aria-label="Über uns">
+        <a class="on" style="--c:0" href="#buero">Büro</a><a style="--c:2" href="#haltung">Haltung</a><a style="--c:4" href="#leistung">Leistung</a><a style="--c:6" href="#referenzen">Referenzen</a>
+      </div>
+      <h2 class="pd-n" id="pdN"></h2>
+      <div class="pd-body">
+        <p class="pd-c" id="pdC"></p>
+        <ul class="pd-v" id="pdV"></ul>
+        <img class="pd-img" id="pdImg" alt="">
+      </div>
+      <section class="pd-light">
+        <h3 id="pdMoreH">weitere Partner</h3>
+        <div class="pd-cards" id="pdCards"></div>
+        <footer class="ft"><div class="ad">
+          <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
+          <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
+          <a class="ln sp" href="https://www.google.com/maps/search/?api=1&query=Krakauer+Stra%C3%9Fe+19%2F2%2C+1020+Wien" target="_blank" rel="noopener"><span>Krakauer Straße</span><span>19/2</span></a>
+          <div class="ln rt"><a href="tel:+4319619351">+43 (0)1 961 93 51</a></div>
+        <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
+          <span class="l4">1020 wien</span><span class="r4">Österreich</span>
+        </div><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
+      </section>
+    </div>
+  </section>
 
+  <div class="counter" id="counter">
+    <span id="counter-text">01/04</span>
+    <svg id="auto-ring" width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0">
+      <circle cx="9" cy="9" r="7" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+      <circle id="auto-ring-arc" class="idle" cx="9" cy="9" r="7" fill="none" stroke="#fff" stroke-width="1.5"
+        stroke-dasharray="43.98" stroke-dashoffset="43.98"
+        stroke-linecap="round" transform="rotate(-90 9 9)"/>
+    </svg>
   </div>
-</div>
 
-<script>
-  const slot1Options = ['lebenswerten Wohnraum','langlebige Gebäude','ökobilanziert','ressourcenschonend','im Einklang mit der Natur','konsequent nachhaltig','mit Klimanachweis','inklusiv','partizipativ','altersgerecht','Baukosten-optimiert','regional verankert','urban verdichtet'];
-  const slot2Options = ['für Kommunen','für Bauträger','für Baugruppen','im Bestand'];
+  <script>
+    // Paare: links / rechts
+    const PAIRS = [
+      [{ t: 'Baugruppe', s: 'baugruppe', img: 'img/slider-261126/baugruppe.jpg' },
+       { t: 'Partizipation', s: 'partizipation', img: 'img/slider-261126/partizipation.jpg' }],
+      [{ t: 'Architektur', s: 'architektur', img: 'img/slider-261126/architektur.jpg' },
+       { t: 'Kreislaufwirtschaft', s: 'kreislaufwirtschaft', img: 'img/slider-261126/kreislaufwirtschaft.jpg' }],
+      [{ t: 'Holzbau', s: 'holzbau', img: 'img/slider-261126/holzbau.jpg' },
+       { t: 'Forschung', s: 'forschung', img: 'img/slider-261126/forschung.jpg' }],
+      [{ t: 'Quartier', s: 'quartier', img: 'img/slider-261126/quartier.jpg' },
+       { t: 'Klimaschutz', s: 'klimaschutz', img: 'img/slider-261126/klimaschutz.jpg' }],
+      [{ t: 'Bestandstransformation', s: 'bestandstransformation', img: 'img/slider-261126/bestandstransformation.jpg' },
+       { t: 'Klimawandelanpassung', s: 'klimawandelanpassung', img: 'img/slider-261126/klimawandelanpassung.jpg' }],
+      [{ t: 'eins', s: 'eins', logo: true, img: 'img/2024-05-04_10-45-DSC_2360-432-Luiza%20Puiu.jpg' },
+       { t: 'eins', s: 'eins', logo: true, img: 'img/005-20260727-DSC_9162-799-Gerhild-LeLac-Luiza%20Puiu.jpg' }]
+    ];
+    const LOGO = '<svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg>';
+    const HOLD = 6000;                 // Ruhezeit zwischen zwei Wechseln
+    const EASE = 'cubic-bezier(.22,1,.36,1)';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = id => document.getElementById(id);
+    const stage = $('stage'), colon = $('colon'), counterBox = $('counter'), site = $('site');
+    const sides = [$('halfL'), $('halfR')];
+    const arc = $('auto-ring-arc'), counter = $('counter-text');
+    document.documentElement.style.setProperty('--hold', HOLD / 1000 + 's');
 
-
-  function randomSlot(options, labelId, groupId) {
-    const val = options[Math.floor(Math.random() * options.length)];
-    document.getElementById(labelId).textContent = val;
-    const active = document.querySelector('#' + groupId + ' .tag.active');
-    if (active) active.classList.remove('active');
-    document.querySelectorAll('#' + groupId + ' .tag').forEach(t => {
-      if (t.textContent === val) t.classList.add('active');
-    });
-  }
-
-  function slideIn(labelId, newVal) {
-    const wrapper = document.getElementById(labelId);
-    const current = wrapper.querySelector('.text-current');
-    const next = wrapper.querySelector('.text-next');
-    next.textContent = newVal;
-    next.style.transition = 'none';
-    next.style.transform = 'translateY(110%)';
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      current.style.transition = 'transform 0.4s cubic-bezier(0.4,0,0.2,1)';
-      next.style.transition = 'transform 0.4s cubic-bezier(0.4,0,0.2,1)';
-      current.style.transform = 'translateY(-110%)';
-      next.style.transform = 'translateY(0)';
+    // Folien aufbauen: Bild und Text je eigene Ebene, damit der Text leicht versetzt folgt
+    const layers = sides.map((half, k) => PAIRS.map(pair => {
+      const img = document.createElement('img');
+      img.className = 'ph'; img.src = pair[k].img; img.alt = ''; img.decoding = 'async';
+      const lbl = document.createElement('span');
+      lbl.className = 'lbl'; if (pair[k].logo) { lbl.classList.add('logo'); lbl.innerHTML = LOGO; } else lbl.textContent = pair[k].t;
+      half.insertBefore(img, half.querySelector('.shade'));
+      half.appendChild(lbl);
+      return { img, lbl };
     }));
-    setTimeout(() => {
-      current.textContent = newVal;
-      current.style.transition = 'none';
-      current.style.transform = '';
-      next.style.transform = 'translateY(110%)';
-      next.textContent = '';
-    }, 420);
-  }
 
-  function shuffleIntro(options, labelId, steps, interval, finalVal) {
-    let count = 0;
-    const timer = setInterval(() => {
-      count++;
-      const val = count >= steps ? finalVal : options[Math.floor(Math.random() * options.length)];
-      slideIn(labelId, val);
-      if (count >= steps) clearInterval(timer);
-    }, interval);
-  }
+    // Gegengleich vertikal: links läuft alles nach oben raus und Neues kommt von unten, rechts umgekehrt.
+    const mobMq = matchMedia('(max-width: 767px), (max-width: 1023px) and (orientation: portrait)');
+    function place(el, side, state, ms = 0, delay = 0) {
+      const sign = side ? 1 : -1;
+      const x = state === 'in' ? 0 : state === 'out' ? sign * 100 : -sign * 100;
+      el.style.transition = ms ? 'transform ' + ms + 'ms ' + (ms < 1000 ? 'ease' : EASE) + ' ' + delay + 'ms' : 'none';
+      el.style.transform = mobMq.matches ? 'translate3d(' + x + '%,0,0)' : 'translate3d(0,' + x + '%,0)';   // mobil horizontal, Desktop vertikal
+    }
+    layers.forEach((arr, k) => arr.forEach(l => { place(l.img, k, 'wait'); place(l.lbl, k, 'wait'); }));
 
-  // Finale Werte bestimmen
-  const final1 = slot1Options[Math.floor(Math.random() * slot1Options.length)];
-  const final2 = slot2Options[Math.floor(Math.random() * slot2Options.length)];
-
-  // Active-Tags setzen nach Intro
-  setTimeout(() => {
-    document.querySelectorAll('#group1 .tag').forEach(t => {
-      t.classList.toggle('active', t.textContent === final1);
-    });
-    document.querySelectorAll('#group2 .tag').forEach(t => {
-      t.classList.toggle('active', t.textContent === final2);
-    });
-  }, 3 * 800 + 400 + 50);
-
-  shuffleIntro(slot1Options, 'label1', 3, 800, final1);
-  setTimeout(() => shuffleIntro(slot2Options, 'label2', 3, 800, final2), 400);
-
-  function toggleGroup(n) {
-    const other = n === 1 ? 2 : 1;
-    closeGroup(other);
-    const g = document.getElementById('group' + n);
-    const isOpen = g.classList.contains('open');
-    if (isOpen) { closeGroup(n); }
-    else {
-      g.classList.add('open');
-      document.getElementById('chevron' + n).style.transform = 'rotate(90deg)';
-      g.querySelectorAll('.tag').forEach((tag, i) => {
-        tag.style.transitionDelay = (i * 30) + 'ms';
+    let cur = [0, 0], busy = false, opened = false;
+    function setCounter(i) {
+      counter.textContent = String(i + 1).padStart(2, '0') + '/' + String(PAIRS.length).padStart(2, '0');
+    }
+    function setLink(k) {
+      sides[k].href = '#' + PAIRS[cur[k]][k].s; sides[k].setAttribute('aria-label', PAIRS[cur[k]][k].t);
+    }
+    // ms: Dauer des Bilds. Text läuft länger und startet leicht später.
+    // Wechselt nur die angegebenen Seiten
+    function change(to, ms, stagger, only = [0, 1]) {
+      only.forEach(k => {
+        const d = k ? stagger : 0;
+        const from = cur[k]; cur[k] = to; setCounter(to); setLink(k);
+        const a = layers[k][from], b = layers[k][to];
+        place(b.img, k, 'wait'); place(b.lbl, k, 'wait');
+        b.img.getBoundingClientRect();
+        place(a.img, k, 'out', ms, d);       place(a.lbl, k, 'out', ms, d);
+        place(b.img, k, 'in',  ms, d);       place(b.lbl, k, 'in',  ms, d);
       });
     }
-  }
 
-  function closeGroup(n) {
-    const g = document.getElementById('group' + n);
-    if (!g) return;
-    g.querySelectorAll('.tag').forEach(tag => tag.style.transitionDelay = '0ms');
-    g.classList.remove('open');
-    document.getElementById('chevron' + n).style.transform = '';
-  }
-
-  function selectTag(group, el, value) {
-    document.querySelectorAll('#group' + group + ' .tag').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    slideIn('label' + group, value);
-    closeGroup(group);
-  }
-
-  document.addEventListener('click', function(e) {
-    if (!e.target.closest('.slot') && !e.target.closest('.tag-group')) {
-      closeGroup(1); closeGroup(2);
+    function startRing() {
+      arc.classList.remove('idle');
+      arc.style.animation = 'none'; arc.getBoundingClientRect(); arc.style.animation = '';
     }
-  });
-</script>
+    arc.addEventListener('animationend', () => { if (busy || opened) { startRing(); return; } change((cur[0] + 1) % PAIRS.length, 800, 0); startRing(); });
 
+    // Mausrad / Trackpad: ein Impuls = ein Wechsel, danach kurze Sperre gegen Nachlaufen
+    let wheelLock = false;
+    addEventListener('wheel', e => {
+      if (opened || busy || wheelLock || Math.abs(e.deltaY) < 6) return;
+      wheelLock = true; setTimeout(() => { wheelLock = false; }, 1800);
+      change((cur[0] + (e.deltaY > 0 ? 1 : -1) + PAIRS.length) % PAIRS.length, 800, 0);
+      startRing();
+    }, { passive: true });
+
+    // ── Bühne öffnet sich in der Mitte, Seite erscheint dahinter ──
+    function openSite(k) {
+      if (opened || busy) return;
+      opened = true;
+      arc.style.animationPlayState = 'paused';
+      site.scrollTop = 0; vs = vt = 0; render(); document.querySelectorAll('.col').forEach(c => { c.scrollTop = 0; }); last.fill(0);
+      history.replaceState(null, '', '#' + PAIRS[cur[k]][k].s);
+      // Slide-Headline deckt sich mit Filter-Tag: Filter offen, Tag schwarz markiert
+      const hit = [...document.querySelectorAll('.tag')].filter(t => t.getAttribute('href') === '#' + ({ bestandstransformation: 'bestand' }[PAIRS[cur[k]][k].s] || PAIRS[cur[k]][k].s));
+      document.querySelectorAll('.tag').forEach(t => t.classList.toggle('on', hit.includes(t)));
+      fwrap.classList.toggle('closed', !hit.length);
+      applyFilter();
+      setMore(hit.some(t => t.classList.contains('x')));
+      setFtog(!hit.length); ftog.setAttribute('aria-expanded', String(!!hit.length));
+      if (deskMq.matches && !reduce) {                           // Punkte bleiben stehen und werden schwarz, die Seitenpunkte liegen deckungsgleich darunter
+        colon.classList.add('ink'); setTimeout(() => { if (opened) colon.classList.add('gone'); }, 800);
+      } else { colon.classList.remove('on'); colon.classList.add('off'); }
+      counterBox.classList.add('off');
+      site.classList.add('open'); site.setAttribute('aria-hidden', 'false');
+      stage.classList.add('open');
+    }
+    function closeSite() {
+      if (!opened) return;
+      setMenu(false);
+      stage.classList.remove('open');
+      site.classList.remove('open'); site.setAttribute('aria-hidden', 'true');
+      history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(() => {
+        colon.classList.remove('off', 'gone', 'ink'); colon.classList.add('on');
+        counterBox.classList.remove('off');
+        opened = false; arc.style.animationPlayState = 'running';
+        setKontakt(false, true); setUeber(false, true); pdClose(true);           // Kontakt und Über uns schließen mit, egal über welchen Rückweg
+      }, reduce ? 0 : 1050);
+    }
+    const mmenu = $('mmenu'), menuBtn = $('menuBtn');
+    function setMenu(o) { mmenu.classList.toggle('open', o); site.classList.toggle('menu-open', o); menuBtn.setAttribute('aria-expanded', String(o)); mmenu.setAttribute('aria-hidden', String(!o)); }
+    menuBtn.addEventListener('click', () => setMenu(!mmenu.classList.contains('open')));
+
+    // ── Kontakt-Seite: eigene Ebene über der Projekte-Seite ──
+    const kontakt = $('kontakt');
+    // Kontakt-Globus: Ursprungszeichnung steht fest (Oval, Äquator, zwei Breitenkreise), nur die Längenkreise wandern. Blick 0 Grad (Achse senkrecht, nicht gekippt), nur Vorderseite, gleichmäßig in eine Richtung.
+    (() => {
+      const gfs = [...document.querySelectorAll('.ad svg.globe .gf, .menu-foot svg.globe .gf')]; if (!gfs.length) return;
+      const RX = 36, CX = 38, TOP = 1.7, BOT = 59.3, RY = 28.8, N = 8, DEG = 15;   /* 8 Längenkreise (45 Grad Abstand), 15 Grad pro Sekunde = 24 s je Umdrehung */
+      const draw = th => {
+        let d = '';
+        for (let i = 0; i < N; i++) {
+          const lo = th + i * 2 * Math.PI / N, c = Math.cos(lo); if (c <= 0) continue;   /* Rückseite nicht zeichnen */
+          const rx = RX * Math.sin(lo), r = Math.abs(rx).toFixed(2);
+          d += 'M' + CX + ' ' + TOP + 'A' + r + ' ' + RY + ' 0 0 ' + (rx >= 0 ? 1 : 0) + ' ' + CX + ' ' + BOT;
+        }
+        gfs.forEach(g => g.setAttribute('d', d));
+      };
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      let raf = 0, t0 = 0;
+      const tick = ts => { if (!t0) t0 = ts; draw((ts - t0) / 1000 * DEG * Math.PI / 180); raf = requestAnimationFrame(tick); };
+      const sync = () => { const on = !reduce.matches; if (on && !raf) { t0 = 0; raf = requestAnimationFrame(tick); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } };
+      draw(0);
+      sync();
+    })();
+    // Desktop: Kontakt nutzt die Projekte-Kopfzeile. Hin: Inhalt blendet ein, dann fährt das große Logo nach oben weg, Menü rückt hoch.
+    // Zurück: großes Logo kommt wie im Intro von oben und drückt das Menü nach unten, danach blendet der Kontakt-Inhalt aus.
+    const ktEase = k => k < .5 ? 8 * k ** 4 : 1 - 8 * (1 - k) ** 4;
+    let headId = 0;                                              // neue Fahrt beendet die laufende
+    function headTo(target, done, dur = 1050) {
+      cancelAnimationFrame(raf); raf = 0;
+      const from = vs, t0 = performance.now(), id = ++headId;
+      (function step(now) {
+        if (id !== headId) return;
+        const k = Math.min(1, (now - t0) / dur);
+        vs = vt = from + (target - from) * ktEase(k); render();
+        if (k < 1) requestAnimationFrame(step); else if (done) done();
+      })(t0);
+    }
+    function galTop() { cols.forEach(c => { c.scrollTop = 0; }); last.fill(0); }
+    function setKontakt(o, instant) {
+      if (kontakt.classList.contains('open') === o) return;
+      const anim = deskMq.matches && !reduce && !instant;
+      hdr.querySelector('.m.p').classList.toggle('on', !o); hdr.querySelector('.m.k').classList.toggle('on', o);
+      history.replaceState(null, '', o ? '#kontakt' : location.pathname + location.search);
+      kontakt.setAttribute('aria-hidden', String(!o));
+      const show = v => { kontakt.classList.toggle('open', v); site.classList.toggle('kt-on', v); };
+      if (o) { show(true); render(); if (vs > .5) { if (anim) headTo(0); else { headId++; vs = vt = 0; render(); } } return; }   // Kontakt mit großem Logo: eingerollte Kopfzeile rollt wieder auf
+      ftBack(); galTop();                                // zurück zu Projekten: Galerie beginnt oben, nicht angeschnitten mitten im Scrollweg
+      if (anim && vs > 0) { show(false); headTo(0); }   // gleichzeitig wie Über uns↔Kontakt
+      else { if (instant) { vs = vt = 0; render(); } show(false); }
+    }
+    // Büro-Slideshow: alle 4 s nächstes Bild, Sofortwechsel, Klick springt weiter; läuft nur, wenn Über uns offen
+    const ubShow = $('ubShow'), ubSl = [...ubShow.querySelectorAll('img')]; let ubI = 0, ubT = 0;
+    function ubGo(n) { ubSl[ubI].classList.remove('on'); ubI = (n + ubSl.length) % ubSl.length; ubSl[ubI].classList.add('on'); const nx = ubSl[(ubI + 1) % ubSl.length]; nx.loading = 'eager'; }
+    let ubPaused = false;   // Pause per Klick in die Mitte (Maus)
+    function ubPlay(on) { clearInterval(ubT); if (on && !reduce && !ubPaused) ubT = setInterval(() => ubGo(ubI + 1), 4000); }
+    // Klick: linke Hälfte zurück, rechte Hälfte weiter; Wischen (Handy, Maus) blättert ebenso
+    let ubX = null, ubY = 0, ubSw = false;
+    ubShow.addEventListener('pointerdown', e => { ubX = e.clientX; ubY = e.clientY; ubSw = false; });
+    ubShow.addEventListener('pointerup', e => { if (ubX === null) return; const dx = e.clientX - ubX, dy = e.clientY - ubY; ubX = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { ubSw = true; ubGo(ubI + (dx < 0 ? 1 : -1)); ubPlay(true); } });
+    const ubZone = e => { const f = (e.clientX - ubShow.getBoundingClientRect().left) / ubShow.clientWidth, m = (e.pointerType || 'mouse') === 'mouse'; if (m) return f < 1 / 3 ? 'l' : f > 2 / 3 ? 'r' : 'm'; return f < .5 ? 'l' : 'r'; };   // Maus: Drittel, Touch: Hälften
+    const ubHv = e => { if (e.pointerType !== 'mouse') return; const z = ubZone(e); ubShow.classList.toggle('l', z === 'l'); ubShow.classList.toggle('m', z === 'm'); };
+    ubShow.addEventListener('pointermove', ubHv); ubShow.addEventListener('pointerenter', ubHv);
+    ubShow.addEventListener('pointercancel', () => { ubX = null; });
+    ubShow.addEventListener('click', e => { if (ubSw) return; const z = ubZone(e); if (z === 'm') { ubPaused = !ubPaused; ubShow.classList.toggle('p', ubPaused); ubPlay(true); return; } ubGo(ubI + (z === 'l' ? -1 : 1)); ubPlay(true); });
+    // ── Über uns / Büro: gleiche Kopfzeile wie Projekte, Kopfzeile rollt ein, Inhalt blendet um ──
+    const ueber = $('ueber');
+    function swapOff(el, cls) { el.classList.remove('open'); site.classList.remove(cls); el.setAttribute('aria-hidden', 'true'); }   // Seitenwechsel ohne Kopfzeilen-Fahrt
+    function ftBack() { site.classList.add('ft-back'); clearTimeout(ftBack.t); ftBack.t = setTimeout(() => site.classList.remove('ft-back'), 600); }
+    function setUeber(o, instant) {
+      if ((ueber.getAttribute('aria-hidden') === 'false') === o) return;
+      const anim = deskMq.matches && !reduce && !instant;
+      hdr.querySelector('.m.p').classList.toggle('on', !o); hdr.querySelector('.m.b').classList.toggle('on', o);
+      history.replaceState(null, '', o ? '#buero' : location.pathname + location.search);
+      ueber.setAttribute('aria-hidden', String(!o));
+      if (o) setSub('buero');                                  // Über uns öffnet mit Büro
+      const show = v => { ueber.classList.toggle('open', v); site.classList.toggle('ub-on', v); if (v) ubGo(0); ubPlay(v);
+        if (v && kontakt.classList.contains('open')) swapOff(kontakt, 'kt-on'); };   // Kontakt geht erst, wenn Über uns deckt
+      if (o) {                                                    // erst Kopfzeile einrollen, dann Über uns einblenden
+        ueber.scrollTop = 0; const D = geo().ftog0 - geo().ftogF;
+        if (anim && vs < D - .5) {                                 // erst Kopfzeile einrollen, dann sofort umschalten
+          site.classList.add('ub-pre'); site.classList.toggle('kt-leave', kontakt.classList.contains('open')); site.classList.remove('kt-on');
+          headTo(D, () => { if (ueber.getAttribute('aria-hidden') === 'false') show(true); site.classList.remove('ub-pre'); }, 450);   // kurze Fahrt (450 ms statt 1050), Inhalt wechselt erst wenn das Logo draußen ist, keine Überlagerung   // Wechsel sofort am Fahrtende                                                   // 1.05 s Fahrt − 0.2 s Einblenden
+        }
+        else { if (!anim) { vs = vt = D; render(); } show(true); }
+        return;
+      }
+      site.classList.remove('ub-pre'); galTop();
+      if (anim && vs > 0) { ftBack(); show(false); headTo(0); }   // wie Über uns→Kontakt: Ausblenden läuft gleichzeitig mit der Logo-Fahrt
+      else { if (instant) { headId++; vs = vt = 0; render(); } show(false); }
+    }
+    document.querySelectorAll('.site a[href="#kontakt"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMenu(false); if (ueber.getAttribute('aria-hidden') === 'false') { headId++; site.classList.remove('ub-pre'); swapOff(ueber, 'ub-on'); hdr.querySelector('.m.b').classList.remove('on');
+      if (kontakt.classList.contains('open')) { site.classList.add('kt-on'); hdr.querySelector('.m.k').classList.add('on'); history.replaceState(null, '', '#kontakt'); if (vs > .5) headTo(0); return; } }   // Abbruch Kontakt→Über uns: Kontakt war noch da
+      setKontakt(true); }));
+    document.querySelectorAll('.site a[href="#buero"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMenu(false); hdr.querySelector('.m.k').classList.remove('on'); setUeber(true); }));
+    document.querySelectorAll('.site a[href="#projekte"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMenu(false); setUeber(false); setKontakt(false); }));   // Reihenfolge: Kontakt-Fahrt gewinnt, falls beide offen
+    kontakt.querySelectorAll('.kt-back').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closeSite(); }));
+    mmenu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    $('mBack').addEventListener('click', e => { e.preventDefault(); setMenu(false); closeSite(); });
+    // Handy: der ganze Kopf öffnet und schließt das Menü, auch die Logos
+    $('mh').addEventListener('click', e => { if (e.target.closest('#menuBtn')) return; e.preventDefault(); e.stopPropagation(); menuBtn.click(); }, true);
+    sides.forEach((el, k) => el.addEventListener('click', e => { e.preventDefault(); openSite(k); }));
+    $('back').addEventListener('click', e => { e.preventDefault(); closeSite(); });
+    $('dotsBack').addEventListener('click', e => { e.preventDefault(); closeSite(); });
+    const ftog = $('ftog'), fwrap = $('fwrap');
+    function setFtog(closed) { ftog.querySelector('.fx').classList.toggle('pl', closed); ftog.querySelector('.fm').textContent = closed ? '[+]' : '[-]'; }
+    // Mobil: Filter-Knopf liegt im Seitenfluss, Tags ab dem 6. hinter "Mehr..."
+    const tagsEl = fwrap.querySelector('.tags'), moreBtn = $('moreBtn'), hdrEl = $('hdr');
+    const tagEls = [...tagsEl.querySelectorAll('.tag:not(.more)')];
+    tagEls.forEach((t, i) => t.classList.toggle('x', i >= 6));   // mobil: 3 Hauptfilter + 3 Tags, Rest hinter Mehr
+    function setMore(on) { tagsEl.classList.toggle('all', on); moreBtn.textContent = on ? '- Weniger' : '+ Mehr...'; moreBtn.setAttribute('aria-expanded', String(on)); }
+    moreBtn.addEventListener('click', () => setMore(!tagsEl.classList.contains('all')));
+    // Filter: ein Tag aktiv, Galerie zeigt nur Projekte mit diesem Tag; erneuter Klick zeigt wieder alle
+    const items = [...document.querySelectorAll('.gal .it')];   // nur Galerie, nicht die Projektkarte auf Haltung
+    items.forEach(it => { const h = it.dataset.href; if (!h) return; it.style.cursor = 'pointer'; it.addEventListener('click', () => { location.href = h; }); });   // Kachel öffnet die eigene Projektseite (projekt/<name>.html)
+    items.forEach(it => it.querySelectorAll('.t.ts i').forEach((i, n) => { i.dataset.i = n; }));   // Ausgangsreihenfolge merken
+    function applyFilter() {
+      const keyOf = t => t.getAttribute('href').slice(1);   // Multiselect: eine Hierarchie-1-Auswahl UND mindestens eines der gewählten Themen-Tags
+      const main = tagEls.find(t => t.classList.contains('main') && t.classList.contains('on')), mk = main && keyOf(main);
+      const avail = new Set(); items.forEach(it => { const tg = it.dataset.tags.split(' '); if (!mk || tg.includes(mk)) tg.forEach(k => avail.add(k)); });   // Themen-Tags ohne Projekt in der gewählten Hierarchie ausblenden
+      tagEls.forEach(t => { if (t.classList.contains('main')) return; const gone = !avail.has(keyOf(t)); t.classList.toggle('nx', gone); if (gone) t.classList.remove('on'); });
+      const tk = tagEls.filter(t => !t.classList.contains('main') && t.classList.contains('on')).map(keyOf);
+      items.forEach(it => { const tg = it.dataset.tags.split(' '); it.classList.toggle('hide', !!(mk && !tg.includes(mk)) || (tk.length > 0 && !tk.some(k => tg.includes(k)))); });
+      items.forEach(it => { const box = it.querySelector('.t.ts'); if (!box) return;   // Anzeige auf 2 Zeilen begrenzt (CSS), bei Filter rückt der gewählte Tag nach vorn, damit er sichtbar bleibt; sonst Reihenfolge = Rangfolge des Projekts
+        [...box.children].sort((a, b) => (tk.includes(a.dataset.k) ? 0 : 1) - (tk.includes(b.dataset.k) ? 0 : 1) || a.dataset.i - b.dataset.i).forEach(i => box.appendChild(i)); });
+      document.querySelectorAll('.col').forEach(c => { c.scrollTop = 0; }); last.fill(0);
+    }
+    tagEls.forEach(t => t.addEventListener('click', e => {
+      e.preventDefault();
+      const was = t.classList.contains('on');
+      if (t.classList.contains('main')) tagEls.forEach(x => { if (x.classList.contains('main')) x.classList.remove('on'); });   // Hierarchie 1: nur eine
+      else tagEls.forEach(x => { if (!x.classList.contains('main')) x.classList.remove('on'); });                           // Themen-Tags: ebenfalls nur eins
+      t.classList.toggle('on', !was);                                                                                       // Kombination: eine Hierarchie 1 + ein Themen-Tag
+      applyFilter();
+    }));
+    function placeFtog() {
+      const colG = $('colG');
+      if (deskMq.matches) { if (fwrap.parentNode !== colG) colG.insertBefore(fwrap, colG.firstChild); if (ftog.parentNode !== hdrEl) hdrEl.appendChild(ftog); }
+      else { if (fwrap.parentNode !== pg) pg.insertBefore(fwrap, $('gal')); if (ftog.parentNode !== pg) pg.insertBefore(ftog, fwrap); }
+    }
+    let flT = 0;
+    function flDone() { clearTimeout(flT); fwrap.classList.add('nt'); site.classList.remove('fl', 'fl-out'); fwrap.classList.add('closed'); fwrap.style.top = ''; requestAnimationFrame(() => requestAnimationFrame(() => fwrap.classList.remove('nt'))); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); }
+    function flClose() {                                         // Fläche fährt nach oben unter die Leiste hinaus, erst danach Zustand zurücksetzen
+      if (!site.classList.contains('fl')) { flDone(); return; }
+      if (site.classList.contains('fl-out')) return;
+      site.classList.add('fl-out'); setFtog(true); ftog.setAttribute('aria-expanded', 'false');
+      flT = setTimeout(flDone, 420);
+    }
+    $('fscrim').addEventListener('click', flClose);
+    ftog.addEventListener('click', () => {
+      if (site.classList.contains('fl')) { flClose(); return; }
+      const g = geo(), compact = g.desk && vs >= g.ftog0 - g.ftogF - .5;   // schmale Leiste oben: Filter kommt als Fläche unter der Leiste heraus
+      if (compact && fwrap.classList.contains('closed')) {
+        site.classList.add('fl'); fwrap.style.top = (g.ftogF - pg.getBoundingClientRect().top) + 'px';
+        fwrap.classList.remove('closed'); setFtog(false); ftog.setAttribute('aria-expanded', 'true'); return;
+      }
+      if (compact) { flClose(); return; }
+      const closed = fwrap.classList.toggle('closed');
+      setFtog(closed); ftog.setAttribute('aria-expanded', String(!closed));
+    });
+    ['wheel', 'touchmove'].forEach(ev => site.addEventListener(ev, e => { if (site.classList.contains('fl') && (ev === 'touchmove' || e.deltaY)) flClose(); }, { passive: true }));   // erneutes Scrollen schließt die Fläche
+    site.addEventListener('wheel', e => {                       // ausgeklappt und runterscrollen: Filter springt auf eingeklappt, Klick öffnet danach die Fläche unter der Leiste
+      if (e.deltaY > 0 && deskMq.matches && opened && !site.classList.contains('fl') && !fwrap.classList.contains('closed')) { fwrap.classList.add('closed'); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+    const cols = [...document.querySelectorAll('.col')], last = cols.map(() => 0), FOLLOW = .35;  // Gegenspalte folgt mit 35 % Tempo
+    cols.forEach((c, i) => c.addEventListener('scroll', () => {
+      const d = c.scrollTop - last[i]; last[i] = c.scrollTop;
+      if (!d || getComputedStyle(c).overflowY !== 'auto') return;
+      const o = cols[1 - i]; if (!o) return; o.scrollTop += d * FOLLOW; last[1 - i] = o.scrollTop;
+    }, { passive: true }));
+    // ── Header-Choreografie: Logo scrollt raus, Menü und Punkte wandern in die Kopfzeile ──
+    const hdr = $('hdr'), big = $('big'), dotsEl = $('dotsBack'), pg = $('pg');
+    const hLogos = [...hdr.querySelectorAll('.logo')], hMenu = [...hdr.querySelectorAll('.m')];
+    const deskMq = matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)');
+    const lerp = (a, b, t) => a + (b - a) * t, clamp01 = v => Math.max(0, Math.min(1, v));
+    let vs = 0, vt = 0, raf = 0;                                                  // Scrollweg am Desktop (virtuell), mobil echtes scrollTop
+    function geo() {
+      const u = site.clientWidth / 1438, desk = deskMq.matches;
+      const d0 = innerWidth * .034, dots0 = Math.min(site.clientHeight / 2, 580 * u);
+      const dEnd = dots0 + d0 * 1.96 / 2 + d0 / 2, ftog0 = Math.max(dEnd + 12, 549 * u);   // halber Abstand Punkte zu Filter
+      return desk
+        ? { desk, Hl: 185 * u, menu0: 215 * u, menuF: 20, dots0, dotsF: 28, d0, sp0: d0 * 1.96, ftog0, ftogF: 40 }   // ftogF 40: farbiger Streifen oben endet 20 px unter den Menüpunkten (gleicher Abstand wie darüber)
+        : { desk, Hl: 185 * u, menu0: 62, menuF: 62, dots0: 150, dotsF: 31, d0: 22, sp0: 48, ftog0: 215, ftogF: 100 };
+    }
+    let lastD = 0;
+    function render() {
+      const g = geo(), D = g.ftog0 - g.ftogF;
+      site.style.setProperty('--dotc', g.dots0 + 'px');
+      if (!g.desk) { ftog.style.top = ''; pg.style.transform = ''; return; }
+      if (site.classList.contains('ub-on') || (lastD && vs >= lastD - .5)) vs = vt = D;   // Zoom/Fenstergröße: eingerollte Kopfzeile bleibt eingerollt, Punkte bleiben klein oben
+      lastD = D;
+      const sc = g.desk ? (vs = Math.max(0, Math.min(D, vs))) : site.scrollTop;
+      vt = Math.max(0, Math.min(D, vt));
+      big.style.transform = 'translateY(' + (-sc) + 'px)';
+      const lo = clamp01((sc - g.Hl * .55) / (g.Hl * .45));
+      hLogos.forEach(l => { l.style.opacity = lo; l.style.transform = 'translateY(' + (1 - lo) * -10 + 'px)'; l.style.pointerEvents = lo > .5 ? 'auto' : 'none'; });
+      hMenu.forEach(m => { m.style.top = Math.max(g.menuF, g.menu0 - sc) + 'px'; });
+      $('hbar').style.top = (Math.max(g.menuF, g.menu0 - sc) - 6) + 'px';
+      const dD = Math.min(g.dots0 - g.dotsF, D), t0 = site.classList.contains('kt-on') ? 0 : clamp01(sc / dD), t = t0 * t0 * (3 - 2 * t0);   // Punkte kommen auch bei kurzem Scrollweg oben an; auf Kontakt bleiben sie groß in der Mitte
+      dotsEl.style.setProperty('--yc', lerp(g.dots0, g.dotsF, t0) + 'px');
+      dotsEl.style.setProperty('--d', lerp(g.d0, 7, t) + 'px');
+      dotsEl.style.setProperty('--sp', lerp(g.sp0, 13, t) + 'px');
+      $('ftog').style.top = lerp(g.ftog0, g.menuF, clamp01(sc / D)) + 'px';   // wandert in die weiße Leiste, auf Höhe der Menüpunkte
+      if (g.desk) { pg.style.transform = 'translateY(' + (D - sc) + 'px)'; site.style.removeProperty('--pg0'); }
+      else { pg.style.transform = ''; site.style.setProperty('--pg0', g.ftog0 + 'px'); }
+    }
+    placeFtog(); matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)').addEventListener('change', () => { placeFtog(); render(); });
+    site.addEventListener('scroll', () => { if (!deskMq.matches) render(); }, { passive: true });
+    addEventListener('resize', render);
+    function glide() {                                          // Desktop: Kopfzeile folgt dem Mausrad weich
+      vs += (vt - vs) * .14;
+      if (Math.abs(vt - vs) < .3) vs = vt;
+      render();
+      raf = vs === vt ? 0 : requestAnimationFrame(glide);
+    }
+    site.addEventListener('wheel', e => {                         // Desktop: erst die Kopfzeile, dann die Spalten
+      if (!opened || !deskMq.matches || !e.deltaY || kontakt.classList.contains('open') || ueber.classList.contains('open')) return;
+      const D = geo().ftog0 - geo().ftogF, hov = e.target.closest && e.target.closest('.col');
+      const push = d => { vt = Math.max(0, Math.min(D, vt + d)); if (!raf) raf = requestAnimationFrame(glide); };
+      if (e.deltaY > 0 && vt < D) { e.preventDefault(); push(e.deltaY); return; }
+      if (e.deltaY > 0 && hov && hov.scrollTop >= hov.scrollHeight - hov.clientHeight - 1) {   // Spalte am Ende: Rest geht an die andere Spalte
+        const o = cols.find(c => c !== hov);
+        if (o && o.scrollTop < o.scrollHeight - o.clientHeight - 1) { e.preventDefault(); o.scrollTop += e.deltaY; }
+        return;
+      }
+      if (e.deltaY < 0 && vt > 0 && (!hov || hov.scrollTop <= 0)) {
+        e.preventDefault();
+        const o = cols.find(c => c !== hov && c.scrollTop > 0);
+        if (o) o.scrollTop += e.deltaY; else push(e.deltaY);
+      }
+    }, { passive: false });
+    // ── Person-Overlay: Klick auf Namen öffnet Vita, fährt von oben herein. Daten je Person hier pflegen ──
+    const VITA_PM = ['gründet 2018 mit Katharina Bayer und Markus Zilker die einszueins architektur ZT GMBH', 'wird 2017 zum Ziviltechniker für Architektur vereidigt', 'wird 2016 Büroleiter bei einszueins architektur (Bayer und Zilker Baukünstler OG)', 'arbeitete 2010 bis 2018 als Mitarbeiter bei einszueins architektur', 'lehrte als externer Lehrbeauftragter am Gebäudelehreinstitut der TU Wien und am Institut für zeitgenössische Kunst an der TU Graz', 'arbeitete in diversen Architekturbüros in Graz und Wien', 'studierte Architektur an der TU Graz und in Valencia/ES'];
+    const PERSON = {                                             // fehlende Felder: vita = Blindtext (Pendlmayr), Mail = vorname.nachname@einszueins.at, Tel = Büro (Platzhalter), Foto img/team/<name>.jpg
+      'Markus Pendlmayr': { mail: 'markus.pendlmayr@einszueins.at', tel: '+43 (0)664 5327825', vita: VITA_PM },
+      'Miriam Duarte': { img: '' }                               // noch kein Foto
+    };
+    const pdSlug = n => n.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-');
+    const pdPeople = [...document.querySelectorAll('.ub-team .nl')].flatMap((nl, k) => [...nl.querySelectorAll('.nm')].map(el => ({ el, n: el.textContent.trim(), partner: k === 0 })));
+    const pdGet = n => { const d = PERSON[n] || {}; return { n, mail: d.mail || pdSlug(n).replace('-', '.') + '@einszueins.at', tel: d.tel || '+43 (0)1 961 93 51', vita: d.vita || VITA_PM, img: d.img === undefined ? 'img/team/' + pdSlug(n) + '.jpg' : d.img }; };
+    const pd = $('pd'), pdN = $('pdN'), pdC = $('pdC'), pdV = $('pdV'), pdImg = $('pdImg'), pdCards = $('pdCards');
+    const pdEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function pdFill(n) {
+      const p = pdGet(n), me = pdPeople.find(x => x.n === n);
+      pdN.innerHTML = pdEsc(n).replace(' ', '<br>');
+      pdC.innerHTML = [p.mail && '<a href="mailto:' + pdEsc(p.mail) + '">' + pdEsc(p.mail) + '</a>', p.tel && pdEsc(p.tel)].filter(Boolean).join('<br>');
+      pdC.hidden = !p.mail && !p.tel;
+      pdV.innerHTML = p.vita.map(v => '<li>' + pdEsc(v) + '</li>').join('');
+      if (p.img) { pdImg.src = p.img; pdImg.alt = n; } else { pdImg.removeAttribute('src'); pdImg.alt = ''; }
+      const others = pdPeople.filter(x => x.partner && x.n !== n);
+      $('pdMoreH').textContent = me && me.partner ? 'weitere Partner' : 'Partner';
+      const cols = others.length === 3 ? [6, 8, 10] : [8, 10];
+      pdCards.innerHTML = others.map((o, i) => { const q = pdGet(o.n), e = pdEsc(o.n); return '<div class="pd-card" style="--c:' + cols[i] + '" data-p="' + e + '" role="link" tabindex="0" aria-label="Vita ' + e + '"><b>' + e + '</b><a>Vita Lesen</a>' + (q.img ? '<img src="' + q.img + '" alt="" loading="lazy">' : '<span class="ph"></span>') + '</div>'; }).join('');
+      pd.scrollTop = 0;
+    }
+    function pdOpen(n) { pdFill(n); pd.classList.remove('inst'); pd.classList.add('open'); pd.setAttribute('aria-hidden', 'false'); site.classList.add('pd-open'); }
+    function pdClose(instant) {
+      if (!pd.classList.contains('open')) return;
+      pd.classList.toggle('inst', !!instant || reduce); pd.classList.remove('open'); pd.setAttribute('aria-hidden', 'true'); site.classList.remove('pd-open');
+    }
+    pdPeople.forEach(x => { x.el.setAttribute('role', 'button'); x.el.tabIndex = 0;
+      x.el.addEventListener('click', () => pdOpen(x.n));
+      x.el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pdOpen(x.n); } }); });
+    pdCards.addEventListener('click', e => { const t = e.target.closest('[data-p]'); if (t) pdFill(t.dataset.p); });   // ganze Karte führt ins Profil: Name, Vita Lesen, Foto
+    pdCards.addEventListener('keydown', e => { const t = e.target.closest('[data-p]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdFill(t.dataset.p); } });
+    $('pdX').addEventListener('click', () => pdClose());
+    pd.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) pdClose(true); });   // Menü im Overlay: Seite wechseln, Overlay sofort weg
+    menuBtn.addEventListener('click', e => { if (pd.classList.contains('open')) { e.stopImmediatePropagation(); pdClose(); } }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pd.classList.contains('open')) { e.stopImmediatePropagation(); pdClose(); } }, true);
+    // ── Über uns: Unterseiten Büro / Haltung (Submenü, Interview-Link) ──
+    const ubSubs = { buero: $('ubBuero'), haltung: $('ubHaltung'), leistung: $('ubLeistung'), referenzen: $('ubReferenzen') };
+    function setSub(k) {
+      Object.entries(ubSubs).forEach(([n, el]) => { el.hidden = n !== k; });
+      document.querySelectorAll('.ub-nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + k));
+      ueber.scrollTop = 0;
+      if (ueber.getAttribute('aria-hidden') === 'false') { history.replaceState(null, '', '#' + k); ubPlay(k === 'buero'); }
+    }
+    document.querySelectorAll('.site a[href="#haltung"], .site a[href="#leistung"], .site a[href="#referenzen"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMenu(false); hdr.querySelector('.m.k').classList.remove('on'); if (ueber.getAttribute('aria-hidden') !== 'false') setUeber(true); setSub(a.getAttribute('href').slice(1)); }));
+    // Leistung: Reiter tauschen den Text. Texte aus „Texte Leistungsbild.docx“, hier pflegen
+    const LEISTUNG = {"Planung": "Wir bieten Architekturplanung für Bestand und Neubau von A-Z: Von der ersten Skizze bis zur Übergabe des fertig gestellten Gebäudes betreuen wir sämtliche Planungsphasen. Gerne übernehmen wir auch Generalplanungs- oder Projektsteuerungsleistungen. Gemeinsam mit ausgewählten Kooperationspartner:innen kümmern wir uns um Kosten, Termine, Behörden und koordinieren Fachplaner:innen und externe Expert:innen.", "Beratung": "Wir beraten und begleiten Institutionen, Baugruppen und Unternehmen bei der Entwicklung ihrer Strategie und Projekte. Von der Bestandsstrategie für Wohnbauträger, Zielformulierung in der Phase 0 bis zur Gestaltung von Verfahrens- oder Projektabläufen bieten wir Begleitung in Einzelgesprächen, Workshop oder umfassenden Prozessen. Sie profitieren von unseren Know How in Prozessgestaltung und Moderation und einem Netzwerk an ExpertInnen aus der Baubranche, Nachhaltigkeit, Immobilienwirtschaft oder Baugruppenszene. Unsere Kompetenzen und Erfahrungen bringen wir auch gerne in Jurys, Beiräten oder bei Vorträgen ein.", "Partizipation": "Wir bieten Planungsbeteiligung und Teilhabe vom Städtebau bis zur Steckdose. Von der Baugruppe bis zur Partizipation von Stakeholdern und Nutzerinnen, gestalten wir Planung als kommunikativen und interaktiven Prozess. Mit innovativen Methoden ermöglichen wir umfassende und zielorientierte Mitbestimmung auf Augenhöhe. In unterschiedlichen Formaten gestalten wir die Planungsabläufe so, dass die Erfahrungen, Bedürfnisse und Wünsche aller gehört werden und zur Weisheit der Gruppe beitragen.", "Forschung": "Wie kann Planen und Bauen innerhalb der planetaren Grenzen gelingen? Unsere Haltungsfragen sind Ausgangspunkt für unsere Forschungstätigkeit. Im Rahmen von Studien, Forschungs- und Demonstrationsprojekten suchen und untersuchen wir in interdisziplinären Konsortien Lösungsansätze für die notwendige Bauwende und machen sie für die Praxis verständlich und übertragbar. Kernthemen unserer Forschung sind: Klimaschutz, kreislauffähiges Bauen, Ortskernentwicklung, Bestandstransformation und mehrgeschoßiger Holzbau."};
+    const lsT = $('lsT'), lsImg = $('lsImg');
+    // Leistung: Bild je Reiter (Beratung noch ohne eigenes Bild). pos = Bildausschnitt bei Hochformat
+    const LEISTUNG_IMG = {
+      Planung: { src: 'img/ueberuns/leistung.jpg', alt: 'Gleis 21' },
+      Beratung: { src: 'img/ueberuns/leistung.jpg', alt: 'Gleis 21' },
+      Partizipation: { src: 'img/ueberuns/leistung-partizipation.jpg', alt: 'Planungsworkshop am Tisch' },
+      Forschung: { src: 'img/ueberuns/leistung-forschung.jpg', alt: 'Versuchsaufbau in der Werkhalle', pos: '50% 78%' }
+    };
+    Object.values(LEISTUNG_IMG).forEach(im => { new Image().src = im.src; });   // vorladen, Wechsel ohne Leerbild
+    // Referenzen: eine Zeile je Eintrag, hier pflegen. Leere Felder bleiben leer, img = Bild beim Hover, pdf/link = Adresse
+    const REFERENZEN = Array.from({ length: 6 }, () => ({ titel: 'Hier steht ein mehrzeiliger Referenztitel', jahr: 'Jahr', ort: 'Wien', typ: 'Wohnbau', bauherr: 'Vorname Nachname', pdf: '', link: '', img: 'img/ueberuns/team.jpg' }));
+    $('rfRows').innerHTML = REFERENZEN.map(r => '<div class="rf-r" role="row"><span class="rf-t" role="cell">' + pdEsc(r.titel) + '</span><span role="cell">' + pdEsc(r.jahr) + '</span><span role="cell">' + pdEsc(r.ort) + '</span><span role="cell">' + pdEsc(r.typ) + '</span><span class="rf-b" role="cell">' + pdEsc(r.bauherr) + '</span><span class="rf-l" role="cell"><a' + (r.pdf ? ' href="' + pdEsc(r.pdf) + '"' : '') + '>PDF</a><a' + (r.link ? ' href="' + pdEsc(r.link) + '"' : '') + '>Link</a></span>' + (r.img ? '<img src="' + pdEsc(r.img) + '" alt="" loading="lazy">' : '') + '</div>').join('');
+    const lsMoreA = $('lsMoreA'), lsToggle = () => { const o = $('lsMore').hidden; $('lsMore').hidden = !o; lsMoreA.setAttribute('aria-expanded', String(o)); lsMoreA.textContent = o ? 'Weniger lesen' : 'Mehr lesen'; };   // Mehr lesen / Weniger lesen: Einleitung auf- und zuklappen
+    lsMoreA.addEventListener('click', lsToggle);
+    lsMoreA.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lsToggle(); } });   // Mehr lesen: Einleitung läuft weiter
+    document.querySelectorAll('#lsTabs button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#lsTabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      lsT.textContent = LEISTUNG[b.textContent];
+      const im = LEISTUNG_IMG[b.textContent]; lsImg.src = im.src; lsImg.alt = im.alt; lsImg.style.objectPosition = im.pos || '';
+    }));
+    document.querySelectorAll('.ub-dark').forEach(sec => sec.addEventListener('click', e => {   // Teaser komplett klickbar: Klick außerhalb von Fußzeile und Link löst den einen Link aus
+      if (e.target.closest('.ft, a')) return;
+      const a = sec.querySelectorAll('.iv a'); if (a.length === 1) a[0].click();
+    }));
+    document.querySelectorAll('.ub-nav a[href="#buero"], .ub-dark .iv a[href="#buero"]').forEach(a => a.addEventListener('click', () => setSub('buero')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSite(); });
+
+    // ── Intro: Punkte erscheinen, Bühne wächst aus der Mitte, Text läuft ein ──
+    setCounter(0); setLink(0); setLink(1);
+    const ask = $('ask');
+    $('askText').innerHTML = 'Wie kann Planen und Bauen innerhalb der planetaren Grenzen gelingen?'
+      .split(' ').map((w, n) => '<span class="w"><i style="--n:' + n + '">' + w + '</i></span>').join(' ');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    layers.forEach(arr => arr.forEach(l => l.img.decode().catch(() => {})));   // alle Bilder vorab dekodieren, kein Ruckeln beim ersten Wechsel
+    const firstLoaded = Promise.all([0, 1].map(k => layers[k][0].img.decode().catch(() => {})));
+    (async () => {
+      const entry = new URLSearchParams(location.search).get('s');   // Einstieg von einer Projektseite: ?s=projekte|buero|kontakt, ohne Intro
+      if (reduce || entry) {
+        await Promise.race([firstLoaded, wait(1500)]);
+        ask.remove();
+        layers.forEach((arr, k) => { place(arr[0].img, k, 'in'); place(arr[0].lbl, k, 'in'); });
+        stage.classList.add('shown'); colon.classList.add('on'); counterBox.classList.add('on');
+        startRing();
+        if (entry) { document.documentElement.classList.add('noanim'); openSite(0); colon.classList.add('gone'); tagEls.forEach(t => t.classList.remove('on')); applyFilter(); fwrap.classList.add('closed'); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); history.replaceState(null, '', location.pathname + location.search); if (entry === 'buero') setUeber(true, true); else if (entry === 'kontakt') setKontakt(true, true); }
+        void document.body.offsetHeight;   // Zielzustand festschreiben, bevor die Sperre fällt
+        requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.classList.remove('entry'); requestAnimationFrame(() => document.documentElement.classList.remove('noanim')); }));
+        return;
+      }
+      busy = true;
+      stage.classList.add('intro');
+      const LAST = PAIRS.length - 1;                             // Intro endet direkt im Logo-Slide (eins | eins), kein Baugruppe/Partizipation davor, kein Wechsel
+      cur = [LAST, LAST]; setCounter(LAST); setLink(0); setLink(1);
+      layers.forEach((arr, k) => place(arr[LAST].img, k, 'in')); // Bild steht, Bühne ist noch zu
+      await Promise.race([Promise.all([0, 1].map(k => layers[k][LAST].img.decode().catch(() => {}))), wait(2000)]);
+      await wait(300);
+      ask.classList.add('in');                                   // 0. schwarzer Vorhang, Satz mittig
+      await wait(3000);
+      ask.classList.add('out');
+      await wait(800);
+      colon.classList.add('on');                                 // 1. Punkte
+      await wait(650);
+      stage.classList.add('shown');                              // 2. Bühne wächst aus der Mitte
+      await wait(750);
+      layers.forEach((arr, k) => {                               // 3. Text läuft ein, rechts leicht später
+        place(arr[LAST].lbl, k, 'in', 1300, k ? 160 : 0);
+      });
+      counterBox.classList.add('on');
+      await wait(1500);
+      stage.classList.remove('intro');
+      busy = false;
+      startRing();                                               // 5. danach ruhig
+    })();
+  </script>
 </body>
 </html>
