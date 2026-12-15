@@ -70,10 +70,10 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 .pj-more .mt { text-decoration: underline; text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); }
 .pj-more .fa { margin-right: .6em; }
 .pj-more .fx { display: inline-block; vertical-align: top; width: 9px; height: 22px; }   /* Plus und Minus wie im Filter-Knopf */
-.pj-more .fx svg { display: block; width: 8px; height: 8px; margin-top: 6px; position: relative; left: 1px; fill: currentColor; }
+.pj-more .fx svg { display: block; width: 8px; height: 8px; margin-top: 7px; position: relative; left: 1px; fill: currentColor; }
 .pj-more .fx .pp { display: none; } .pj-more .fx.pl .pp { display: inline; } .pj-more .fx.pl .mm { display: none; }
-.pj-moretext { margin: 30px var(--mcol) 0 0; text-align: left; font-family: var(--mono); font-size: 16px; line-height: 25px; letter-spacing: -.05em; }
-.pj-moretext p + p { margin-top: 25px; }
+.pj-moretext { margin: 30px var(--mcol) 0 0; text-align: left; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; }
+.pj-moretext p + p { margin-top: 24px; }
 .pj-hero { margin-top: 84px; }
 .pj-hero img { width: 100%; height: auto; }
 
@@ -123,21 +123,21 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 /* ── Module der Inhaltsseiten (Figma 341:17379): Text mit Bild, Slider oder Liste; Zitat; Band; Bild voll; Verweis ── */
 .pj-frage { margin-bottom: 0; font-family: var(--mono); font-size: 16px; line-height: 22px; letter-spacing: -.05em; }   /* Forschungsfrage über dem Titel */
 .pj-hero-raster { padding: 0 16px; }   /* Grafik innerhalb der Ränder */
-.pj-note { margin-top: 20px; font-family: var(--mono); font-size: 16px; line-height: 25px; letter-spacing: -.05em; }
+.pj-note { margin-top: 20px; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; }
 .pj-mo { margin-top: 80px; padding: 23px 16px 20px; background: rgba(255, 255, 255, .6); }   /* weiß zu 60 % wie die Textmodule */
 .pj-mo-t { margin-right: var(--mcol); }
 .pj-mo-h { margin-top: 9px; font-size: 24px; line-height: 30.6px; font-weight: 400; }
-.pj-mo-b { margin-top: 25px; font-family: var(--mono); font-size: 16px; line-height: 25px; letter-spacing: -.05em; }
-.pj-mo-b p + p { margin-top: 25px; }
+.pj-mo-b { margin-top: 25px; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; }
+.pj-mo-b p + p { margin-top: 24px; }
 .pj-mo .pj-more { margin-top: 25px; }
 .pj-pub b { display: block; font-weight: bold; }
 .pj-pub a { text-decoration: underline; text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); }
 .pj-mo-m { margin-top: 40px; }
 .pj-mo-m > img { width: 100%; height: auto; }
-.pj-li { list-style: none; font-family: var(--mono); font-size: 16px; line-height: 25px; letter-spacing: -.05em; }
+.pj-li { list-style: none; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; }
 .pj-li li { position: relative; padding-left: 1.2em; }
 .pj-li li::before { content: '•'; position: absolute; left: 0; }
-.pj-li li + li { margin-top: 25px; }
+.pj-li li + li { margin-top: 24px; }
 .pj-li b { font-weight: bold; }
 .pj-mo .pj-sl { margin: 0; padding: 0; grid-template-columns: auto 1fr auto auto; column-gap: 10px; }   /* Slider im Modul: Pfeile, Beschriftung, Zähler in einer Zeile unter dem Bild */
 .pj-mo .pj-sl-box { grid-column: 1 / -1; aspect-ratio: 696 / 500; }
@@ -225,12 +225,12 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
   .pj-tag { font-size: 18px; padding: 0 20px; }
   .pj-tx-t { margin-right: 0; }
   .pj-more .fx svg { margin-top: 7px; }   /* Desktop: 7 px, Handy: 6 px (Plus sitzt sonst unter der Mitte der Klammern) */
-  .pj-moretext { line-height: 36px; }   /* Desktop bleibt bei 36 */
+  .pj-moretext { line-height: 24px; }   /* Desktop bleibt bei 36 */
   .pj-info-in { display: grid; grid-template-columns: 45% 55%; }   /* Überschrift links, Beschreibung in der zweiten Spalte daneben (Mark 2026-12-14) */
   .pj-info-in > h2 { grid-column: 1; grid-row: 1; line-height: 24px; padding-top: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .pj-desc { grid-column: 2; grid-row: 1; line-height: 24px; padding: 16px 0 15px; }   /* gleicher Zeilenabstand wie die Zeilen darunter (24) */
   .pj-info-in > :not(h2):not(.pj-desc) { grid-column: 1 / -1; }
-  .pj-moretext p + p { margin-top: 36px; }
+  .pj-moretext p + p { margin-top: 24px; }
   .pj-moretext { margin: 59px 0 0; font-size: 18px; }   /* gleicher Abstand wie Titel zu Intro */
   .pj-moretext p { width: calc(4 * var(--gp) - var(--gg)); }   /* Fließtext Spalte 2 bis 5 */   /* Spalte 4 bis 9, Mono 18 wie Haltung und Leistung */
   .pj-hero { margin-top: 46px; }
@@ -287,13 +287,13 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
   /* Module der Inhaltsseiten, Desktop: Spalten über das 12er-Raster */
   .pj-frage { margin-bottom: 0; font-size: 18px; line-height: 50px; }   /* gleiche Zeilenhöhe wie der Titel darunter */
   .pj-hero-raster { padding: 0 var(--gm); }
-  .pj-note { font-size: 18px; line-height: 36px; }
+  .pj-note { font-size: 18px; line-height: 24px; }
   .pj-info:not(.pj-info-side) .pj-info-in { margin-left: 0; width: calc(6 * var(--gp) - var(--gg)); }   /* Faktenbox allein: wie neben dem Slider, ab Logo-Kante x 20, 6 Spalten */
   .pj-mo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gg); align-items: start; margin: 0 0 80px; padding: 27px var(--gm) 25px; }
   .pj-mo-t { grid-row: 1; margin-right: 0; }
   .pj-mo-h { font-size: 48px; line-height: 50px; hyphens: manual; overflow-wrap: break-word; }   /* lange Wörter in schmaler Spalte: nur an gesetzten Trennstellen (&shy; im Text), nur im Notfall mitten im Wort; automatische Trennung wählte "emissi-onsreduziertes" */   /* wie der Intro-Text: Apercu 48/50 Regular */
-  .pj-mo-b { margin-top: 30px; font-size: 18px; line-height: 36px; }
-  .pj-mo-b p + p { margin-top: 36px; }
+  .pj-mo-b { margin-top: 30px; font-size: 18px; line-height: 24px; }
+  .pj-mo-b p + p { margin-top: 24px; }
   .pj-mo .pj-more { margin-top: 36px; }
   .pj-mo-m { grid-row: 1; margin-top: -27px; }   /* Bild schließt oben an die Modulkante an */
   .pj-mo-quer.pj-mo-bild-rechts .pj-mo-t { grid-column: 2 / span 4; } .pj-mo-quer.pj-mo-bild-rechts .pj-mo-m { grid-column: 7 / span 6; }
@@ -301,7 +301,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
   .pj-mo-hoch.pj-mo-bild-rechts .pj-mo-t { grid-column: 3 / span 4; } .pj-mo-hoch.pj-mo-bild-rechts .pj-mo-m { grid-column: 9 / span 4; }
   .pj-mo-hoch.pj-mo-bild-links .pj-mo-m { grid-column: 1 / span 4; } .pj-mo-hoch.pj-mo-bild-links .pj-mo-t { grid-column: 6 / span 4; }
   .pj-mo-liste .pj-mo-t { grid-column: 2 / span 5; } .pj-mo-liste .pj-mo-m { grid-column: 8 / span 4; margin-top: 0; }
-  .pj-li { font-size: 18px; line-height: 36px; } .pj-li li + li { margin-top: 36px; }
+  .pj-li { font-size: 18px; line-height: 24px; } .pj-li li + li { margin-top: 24px; }
   .pj-mo .pj-ar, .pj-mo .pj-cap, .pj-mo .pj-count { margin-top: 17px; }
   .pj-mo .pj-cap, .pj-mo .pj-count { display: block; height: auto; line-height: 26.67px; padding: 0; }
   .pj-zi { margin: 0 0 80px; padding: 100px var(--gm); }
