@@ -11,6 +11,7 @@
   --gm: 20px; --gg: 10px; --gp: calc((100vw - var(--sb, 0px) - 2 * var(--gm) + var(--gg)) / 12);   /* --sb = Breite der Scrollleiste (projekt.js), 100vw zählt sie mit */
   --ul1: 1px; --ulo1: 4px; --ul2: 2px; --ulo2: 7px;
   --mono: 'ApercuPro Mono', monospace;
+  --u: min(0.25381vw, 1.3198px);
 }
 html { scroll-behavior: auto; }
 body { background: var(--bg); color: #000; font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
@@ -25,6 +26,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pj-top .wm { top: 26px; width: 88px; display: block; }
 .pj-top .wm img { width: 100%; filter: invert(1); }
 .pj-top .wl { left: var(--gm); } .pj-top .wr { right: var(--gm); }
+/* Handy: Kopfzeile identisch zur Hauptseite (.mh): Logo 86 u, oben 22 u, Ränder 16 u, Knopf 26 x 40 u mittig */
+@media (max-width: 1199px) {
+  header.pj-top .wm { top: calc(22 * var(--u)); width: calc(86 * var(--u)); }
+  header.pj-top .wm img { width: calc(100% * 533 / 529); max-width: none; margin: calc(-100% * 2 / 529) 0 0 calc(-100% * 2 / 529); display: block; }
+  header.pj-top .wl { left: calc(16 * var(--u)); } .pj-top .wr { right: calc(16 * var(--u)); }
+  header.pj-top .mbtn { left: 50%; top: calc(14.5 * var(--u)); margin-left: 0; transform: translateX(-50%); width: calc(26 * var(--u)); height: calc(40 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(7 * var(--u)); }
+  header.pj-top .mbtn i, .pj-top .mbtn i + i { position: static; margin: 0; width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+  body.menu-open header.pj-top .mbtn::before { font: 400 calc(22 * var(--u))/calc(40 * var(--u)) 'ApercuPro', Helvetica, Arial, sans-serif; }
+}
 .pj-top .m { letter-spacing: -.05em; display: none; top: 30px; font-size: 16px; line-height: 22px; white-space: nowrap; text-transform: uppercase; }
 .pj-top .cl { display: none; }
 .pj-top .mbtn { left: 50%; top: 19px; width: 26px; height: 40px; margin-left: -13px; padding: 0; border: 0; border-radius: 5px; background: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -36,7 +46,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pj-menu { position: fixed; inset: 0; z-index: 60; background: #000; display: block; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; transform: translateY(-100%); visibility: hidden; transition: transform .55s cubic-bezier(.77,0,.18,1), visibility 0s linear .55s; }
 .pj-menu::-webkit-scrollbar { display: none; }
 .pj-menu .mm-page { position: relative; box-sizing: border-box; height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 60px 16px 84px; }   /* Handy-Menü wie die Hauptseite: Links stehen 80 px über Habitat */
-.pj-menu .mm-legal { box-sizing: border-box; height: calc(64px + env(safe-area-inset-bottom)); scroll-snap-align: end; display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 16px 0; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; text-transform: uppercase; color: #fff; }
+.pj-menu .mm-legal { box-sizing: border-box; height: calc(64px + env(safe-area-inset-bottom)); scroll-snap-align: end; display: flex; justify-content: space-between; align-items: flex-start; padding: 17px 16px 0; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; text-transform: uppercase; color: #fff; }
 .pj-menu .mm-legal a { color: inherit; text-decoration: none; }
 .pj-menu .mm-page > a.m-off { visibility: hidden; pointer-events: none; }   /* Kontakt vorerst aus, behält den Platz */
 .pj-menu.open { transform: translateY(0); visibility: visible; transition-delay: 0s; }
@@ -177,7 +187,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 
 /* ── Teaser "passendes Projekt" (schwarz, wie Haltung auf der Hauptseite), Fußzeile darin ── */
 .pj-dark { margin-top: 120px; padding: 15px 0 0; background: #000; color: #fff; }
-.pj-dark h2 { margin: 0 54px 0 27px; font-size: 40px; line-height: 50px; font-weight: 400; }
+.pj-dark h2 { margin: 0 16px 0 16px; font-size: 40px; line-height: 50px; font-weight: 400; }
 .pj-dk-card { margin: 6px 16px 0; font-family: var(--mono); font-size: 16px; letter-spacing: -.05em; }
 .pj-dk-it { display: block; }
 .pj-dk-it img { display: block; width: 100%; height: auto; aspect-ratio: 459 / 559; object-fit: cover; }
