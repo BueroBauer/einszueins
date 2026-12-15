@@ -369,18 +369,19 @@
       .site.menu-open .mh { background: transparent; }
       .site.menu-open .mh .wm { filter: none; }
       .site.menu-open .mh .mbtn i { display: none; }
-      .site.menu-open .mh .mbtn::before, .site.menu-open .mh .mbtn::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(19.8 * var(--u)); height: calc(86 * var(--u) * 26.045 / 529); margin: calc(-43 * var(--u) * 26.045 / 529) 0 0 calc(-9.9 * var(--u)); background: #000; transform: rotate(45deg); }   /* X: Balkenstärke = Stammbreite des eins-Logos (26,045 von 529 Einheiten bei 86 u Logobreite) */
-      .site.menu-open .mh .mbtn::after { transform: rotate(-45deg); }
+      .site.menu-open .mh .mbtn::before { content: '\00d7'; font: 400 calc(22 * var(--u))/calc(40 * var(--u)) 'ApercuPro', Helvetica, Arial, sans-serif; }
       .site.menu-open .mh .mbtn { background: #fff; }
       .mmenu { position: fixed; inset: 0; z-index: 50; display: block; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; background: #000; transform: translateY(-100%); visibility: hidden; transition: transform .55s cubic-bezier(.77,0,.18,1), visibility 0s linear .55s; }
       .mmenu::-webkit-scrollbar { display: none; }
-      .mm-page { position: relative; box-sizing: border-box; height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0; padding: calc(60 * var(--u)) var(--pad) calc(234 * var(--u)); }   /* unten 149 u + 85 u (Platz des Habitat-Knopfs von früher), damit Projekte und Über uns stehen bleiben */
+      .mm-page { position: relative; box-sizing: border-box; height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0; padding: calc(60 * var(--u)) var(--pad) calc(84 * var(--u)); }   /* unten 149 u + 85 u (Platz des Habitat-Knopfs von früher), damit Projekte und Über uns stehen bleiben */
       .mm-legal { box-sizing: border-box; height: calc(64 * var(--u) + env(safe-area-inset-bottom)); scroll-snap-align: end; display: flex; justify-content: space-between; align-items: flex-start; padding: calc(8 * var(--u)) calc(16 * var(--u)) 0; font-family: 'ApercuPro Mono', monospace; font-size: 16px; line-height: calc(24 * var(--u)); letter-spacing: -.05em; text-transform: uppercase; color: #fff; }
       .mm-legal a { color: inherit; text-decoration: none; }
       .mmenu a.m-off { visibility: hidden; pointer-events: none; }   /* Kontakt vorerst aus, behält den Platz */
       .mmenu.open { transform: translateY(0); visibility: visible; transition-delay: 0s; }
       .mmenu a.m-link { color: #fff; text-decoration: none; line-height: calc(81 * var(--u)); font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: clamp(40px, 12.7vw, 72px); transition: color .2s; }
+      .mmenu a.m-link:not(.on) { color: #a9a9a9; }   /* aktuelle Seite weiß, die anderen abgesoftet; beim Überfahren dreht es sich um */
       .mmenu:has(a.m-link:hover) a.m-link:not(:hover), .mmenu:has(a.m-link:focus-visible) a.m-link:not(:focus-visible) { color: #a9a9a9; }
+      .mmenu a.m-link:hover { color: #fff; }
       .mmenu a.m-habitat { position: absolute; left: 50%; margin-left: calc(-89 * var(--u)); top: calc(75% - 110.75 * var(--u) - env(safe-area-inset-bottom) / 2); min-width: calc(178 * var(--u)); text-align: center; background: #fff; color: #000; text-decoration: none; font-family: 'ApercuPro Mono', monospace; font-size: calc(14 * var(--u)); letter-spacing: -.05em; text-transform: uppercase; line-height: calc(36 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: 5px; }
       .mmenu .menu-foot { position: absolute; left: calc(16 * var(--u)); right: calc(16 * var(--u)); bottom: calc(env(safe-area-inset-bottom) + 19 * var(--u)); display: grid; grid-template-columns: calc(126 * var(--u)) 1fr auto; grid-auto-rows: calc(24 * var(--u)); align-items: center; text-align: left; font-family: 'ApercuPro Mono', monospace; font-size: 16px; line-height: calc(24 * var(--u)); letter-spacing: -.05em; text-transform: uppercase; color: #fff; white-space: nowrap; }
       .menu-foot a { color: inherit; text-decoration: none; }
@@ -1115,7 +1116,7 @@
       }, reduce ? 0 : 1050);
     }
     const mmenu = $('mmenu'), menuBtn = $('menuBtn');
-    function setMenu(o) { if (o) mmenu.scrollTop = 0; mmenu.classList.toggle('open', o); site.classList.toggle('menu-open', o); menuBtn.setAttribute('aria-expanded', String(o)); mmenu.setAttribute('aria-hidden', String(!o)); }
+    function setMenu(o) { if (o) { mmenu.scrollTop = 0; const ub = site.classList.contains('ub-on'); mmenu.querySelectorAll('a.m-link').forEach(a => a.classList.toggle('on', a.getAttribute('href') === (ub ? '#buero' : '#projekte') && !site.classList.contains('kt-on'))); } mmenu.classList.toggle('open', o); site.classList.toggle('menu-open', o); menuBtn.setAttribute('aria-expanded', String(o)); mmenu.setAttribute('aria-hidden', String(!o)); }
     menuBtn.addEventListener('click', () => setMenu(!mmenu.classList.contains('open')));
 
     // ── Kontakt-Seite: eigene Ebene über der Projekte-Seite ──

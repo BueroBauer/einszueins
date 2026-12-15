@@ -33,15 +33,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .bk { position: relative; display: inline-block; }
 .bk::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%) scale(0); transition: transform .25s ease; }
 .on .bk::after, a:hover .bk::after { transform: translate(-50%, -50%) scale(1); }
-.pj-menu { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px var(--gm) 149px; transform: translateY(-100%); visibility: hidden; transition: transform .55s cubic-bezier(.77,0,.18,1), visibility 0s linear .55s; }
+.pj-menu { position: fixed; inset: 0; z-index: 60; background: #000; display: block; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; transform: translateY(-100%); visibility: hidden; transition: transform .55s cubic-bezier(.77,0,.18,1), visibility 0s linear .55s; }
+.pj-menu::-webkit-scrollbar { display: none; }
+.pj-menu .mm-page { position: relative; box-sizing: border-box; height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 60px 16px 84px; }   /* Handy-Menü wie die Hauptseite: Links stehen 80 px über Habitat */
+.pj-menu .mm-legal { box-sizing: border-box; height: calc(64px + env(safe-area-inset-bottom)); scroll-snap-align: end; display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 16px 0; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; text-transform: uppercase; color: #fff; }
+.pj-menu .mm-legal a { color: inherit; text-decoration: none; }
+.pj-menu .mm-page > a.m-off { visibility: hidden; pointer-events: none; }   /* Kontakt vorerst aus, behält den Platz */
 .pj-menu.open { transform: translateY(0); visibility: visible; transition-delay: 0s; }
-.pj-menu > a { color: #fff; font-size: clamp(40px, 12.7vw, 72px); line-height: 81px; font-weight: 400; transition: color .2s; }
+.pj-menu .mm-page > a { color: #fff; font-size: clamp(40px, 12.7vw, 72px); line-height: 81px; font-weight: 400; transition: color .2s; }
 /* aktuelle Seite weiß, die anderen abgesoftet; beim Überfahren dreht es sich um */
-.pj-menu > a:not(.on):not(.m-habitat) { color: #a9a9a9; }
-.pj-menu:has(> a:hover) > a:not(:hover):not(.m-habitat) { color: #a9a9a9; }
-.pj-menu > a:hover:not(.m-habitat) { color: #fff; }
+.pj-menu .mm-page > a:not(.on):not(.m-habitat) { color: #a9a9a9; }
+.pj-menu:has(.mm-page > a:hover) .mm-page > a:not(:hover):not(.m-habitat) { color: #a9a9a9; }
+.pj-menu .mm-page > a:hover:not(.m-habitat) { color: #fff; }
 body.menu-open .pj-top { z-index: 70; background: #000; }
-.pj-menu > a.m-habitat { margin-top: 49px; min-width: 178px; text-align: center; background: #fff; color: #000; text-decoration: none; font-family: var(--mono); font-size: 14px; letter-spacing: -.05em; text-transform: uppercase; line-height: 36px; padding: 0 20px; border-radius: 5px; }
+.pj-menu .mm-page > a.m-habitat { position: absolute; left: 50%; margin-left: -89px; top: calc(75% - 110.75px - env(safe-area-inset-bottom) / 2); min-width: 178px; text-align: center; background: #fff; color: #000; text-decoration: none; font-family: var(--mono); font-size: 14px; letter-spacing: -.05em; text-transform: uppercase; line-height: 36px; padding: 0 20px; border-radius: 5px; }
 .pj-menu .menu-foot { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 19px); display: grid; grid-template-columns: 126px 1fr auto; grid-auto-rows: 24px; align-items: center; text-align: left; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; text-transform: uppercase; color: #fff; white-space: nowrap; }
 .pj-menu .menu-foot a { font-size: inherit; line-height: inherit; font-family: inherit; letter-spacing: inherit; color: inherit; text-decoration: none; }
 .pj-menu .menu-foot .r1 { grid-column: 1 / -1; display: flex; gap: .55em; }
@@ -70,7 +75,7 @@ body.menu-open .pj-top .mbtn::before { content: '\00d7'; font: 400 22px/40px 'Ap
 .pj-more .mt { text-decoration: underline; text-decoration-thickness: var(--ul1); text-underline-offset: var(--ulo1); }
 .pj-more .fa { margin-right: .6em; }
 .pj-more .fx { display: inline-block; vertical-align: top; width: 9px; height: 22px; }   /* Plus und Minus wie im Filter-Knopf */
-.pj-more .fx svg { display: block; width: 8px; height: 8px; margin-top: 7px; position: relative; left: 1px; fill: currentColor; }
+.pj-more .fx svg { display: block; width: 8px; height: 8px; margin-top: 8px; position: relative; left: 1px; fill: currentColor; }
 .pj-more .fx .pp { display: none; } .pj-more .fx.pl .pp { display: inline; } .pj-more .fx.pl .mm { display: none; }
 .pj-moretext { margin: 30px var(--mcol) 0 0; text-align: left; font-family: var(--mono); font-size: 16px; line-height: 24px; letter-spacing: -.05em; }
 .pj-moretext p + p { margin-top: 24px; }

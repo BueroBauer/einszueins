@@ -82,10 +82,12 @@
   const top = document.getElementById('pjTop'), desk = matchMedia('(min-width: 1200px)');
   if (top && mb) top.addEventListener('click', e => { if (desk.matches || e.target.closest('#pjMenuBtn')) return; e.preventDefault(); mb.click(); });
   if (mb && mm) mb.addEventListener('click', () => {
-    const o = !mm.classList.contains('open'); mm.classList.toggle('open', o); document.body.classList.toggle('menu-open', o);
+    const o = !mm.classList.contains('open'); if (o) mm.scrollTop = 0; mm.classList.toggle('open', o); document.body.classList.toggle('menu-open', o);
     mm.setAttribute('aria-hidden', String(!o)); mb.setAttribute('aria-expanded', String(o));
   });
-  // Globus: Oval, Äquator und Breitenkreise stehen, nur die Längenkreise wandern (15 Grad pro Sekunde, nur Vorderseite)
+  // Datenschutz und Impressum im Menü: vorerst keine Wirkung
+if (mm) mm.querySelectorAll('.mm-legal a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+// Globus: Oval, Äquator und Breitenkreise stehen, nur die Längenkreise wandern (15 Grad pro Sekunde, nur Vorderseite)
   const gfs = [...document.querySelectorAll('svg.globe .gf')];
   if (gfs.length && !reduce.matches) {
     const RX = 36, CX = 38, TOP = 1.7, BOT = 59.3, RY = 28.8, N = 8, DEG = 15; let t0 = 0;
