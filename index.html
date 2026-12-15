@@ -1046,6 +1046,25 @@
       startRing();
     }, { passive: true });
 
+    // Touch: waagrecht wischen blättert (links = weiter, rechts = zurück), Tippen öffnet wie bisher die Seite
+    let swTx = null, swTy = 0, swDone = false;
+    sides.forEach(el => {
+      el.style.touchAction = 'pan-y';
+      el.addEventListener('touchstart', e => { const t = e.touches[0]; swTx = t.clientX; swTy = t.clientY; swDone = false; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (swTx === null) return;
+        const t = e.changedTouches[0], dx = t.clientX - swTx, dy = t.clientY - swTy; swTx = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        swDone = true; setTimeout(() => { swDone = false; }, 500);
+        if (opened || busy || wheelLock) return;
+        wheelLock = true; setTimeout(() => { wheelLock = false; }, 1000);
+        change((cur[0] + (dx < 0 ? 1 : -1) + PAIRS.length) % PAIRS.length, 800, 0);
+        startRing();
+      });
+      el.addEventListener('touchcancel', () => { swTx = null; });
+      el.addEventListener('click', e => { if (swDone) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // Wischen löst kein Öffnen aus
+    });
+
     // ── Bühne öffnet sich in der Mitte, Seite erscheint dahinter ──
     function openSite(k) {
       if (opened || busy) return;
