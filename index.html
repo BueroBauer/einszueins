@@ -51,12 +51,9 @@
       font-size: clamp(26px, 4.2vw, 64px); line-height: 1.12; letter-spacing: -0.01em;
     }
     .ask p { max-width: 17em; }
-    .ask .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
-    .ask .w i {
-      display: inline-block; font-style: normal; transform: translateY(105%); opacity: 0;
-      transition: transform .9s var(--ease), opacity .6s ease; transition-delay: calc(var(--n) * 70ms);
-    }
-    .ask.in .w i { transform: none; opacity: 1; }
+    .ask { opacity: 0; transform: translateY(1.5vh); transition: opacity .7s ease, transform .9s var(--ease); }   /* Einblenden spiegelt das Ausblenden: Fade, leicht von unten */
+    .ask.in { opacity: 1; transform: none; }
+    @media (min-width: 1200px) { .ask { font-size: 48px; line-height: 50px; letter-spacing: normal; } .ask p { max-width: 24em; } }   /* Systemgröße 48/50 (größte Stufe, wie Intro-Texte der Seiten), Mark 2026-12-23 */
     .ask.out { opacity: 0; transform: translateY(-1.5vh); transition: opacity .7s ease, transform .9s var(--ease); }
 
     /* ─── NAV ─── */
@@ -163,6 +160,7 @@
       padding: 0 6%; text-align: center; pointer-events: none;
       font-size: clamp(26px, 4.2vw, 72px); line-height: 1.05; font-weight: 400;
     }
+    @media (min-width: 1200px) { .half .lbl { font-size: 48px; line-height: 50px; } }   /* Slider-Wörter in Systemgröße 48/50, nur Desktop (Mark 2026-12-23) */
     .half .lbl.logo svg { width: 36.875vw; height: auto; fill: #fff; display: block; overflow: visible; }
     #halfL .lbl.logo { justify-content: flex-end; padding: 0 12.15vw 0 0; }
     #halfR .lbl.logo { justify-content: flex-start; padding: 0 0 0 12.1vw; }
@@ -750,7 +748,7 @@
       #ubBuero .ub-lead.l1 { margin-top: 74px; }   /* Intro Büro auf derselben Höhe wie der Titel der Projektseite (Textoberkante y 206 statt 225, Mark 2026-12-21) */
     }
     @media (prefers-reduced-motion: reduce) {
-      .ask .w i, .ask.out { transition-duration: .01s !important; transition-delay: 0s !important; }
+      .ask, .ask.out { transition-duration: .01s !important; transition-delay: 0s !important; }
       .hdr .big, .hdr .m, .ftog, .pg { transition-duration: .01s !important; transition-delay: 0s !important; }
       .half, .colon7, .fwrap, .site .bk::after { transition-duration: .01s !important; transition-delay: 0s !important; }
     }
@@ -1497,8 +1495,7 @@
     // ── Intro: Punkte erscheinen, Bühne wächst aus der Mitte, Text läuft ein ──
     setCounter(0); setLink(0); setLink(1);
     const ask = $('ask');
-    $('askText').innerHTML = 'Wie kann Planen und Bauen innerhalb der planetaren Grenzen gelingen?'
-      .split(' ').map((w, n) => '<span class="w"><i style="--n:' + n + '">' + w + '</i></span>').join(' ');
+    $('askText').textContent = 'Wie kann Planen und Bauen innerhalb der planetaren Grenzen gelingen?';
     const wait = ms => new Promise(r => setTimeout(r, ms));
     layers.forEach(arr => arr.forEach(l => l.img.decode().catch(() => {})));   // alle Bilder vorab dekodieren, kein Ruckeln beim ersten Wechsel
     const firstLoaded = Promise.all([0, 1].map(k => layers[k][0].img.decode().catch(() => {})));
