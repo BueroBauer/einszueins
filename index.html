@@ -40,6 +40,7 @@
       font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
       overflow: hidden;
       height: 100vh;
+      -webkit-font-smoothing: antialiased;   /* v196: wie die Projektseiten */
     }
 
     /* ─── Vorhang-Satz ─── */
@@ -162,9 +163,9 @@
       padding: 0 6%; text-align: center; pointer-events: none;
       font-size: clamp(26px, 4.2vw, 72px); line-height: 1.05; font-weight: 400;
     }
-    .half .lbl.logo svg { width: 40vw; height: auto; fill: #fff; display: block; overflow: visible; }
-    #halfL .lbl.logo { justify-content: flex-end; padding: 0 5vw 0 0; }
-    #halfR .lbl.logo { justify-content: flex-start; padding: 0 0 0 5vw; }
+    .half .lbl.logo svg { width: 36.875vw; height: auto; fill: #fff; display: block; overflow: visible; }
+    #halfL .lbl.logo { justify-content: flex-end; padding: 0 12.15vw 0 0; }
+    #halfR .lbl.logo { justify-content: flex-start; padding: 0 0 0 12.1vw; }
     @media (hover: hover) {
       .half:hover .shade { opacity: 0; }
     }
@@ -225,6 +226,7 @@
     .ftog:focus, .ftog:focus-visible { outline: none; } .ftog .fa { margin-right: .6em; } .ftog .fx { display: inline-block; vertical-align: top; width: 8px; height: 22px; margin-left: 0; } .ftog .fx svg { display: block; width: 8px; height: 8px; margin-top: 7px; position: relative; left: 1px; fill: currentColor; } .ftog .fx .pp { display: none; } .ftog .fx.pl .pp { display: inline; } .ftog .fx.pl .mm { display: none; } .ftog .fm { display: none; }
     .fbar { height: 22px; flex: none; }
     /* Seiten-Intro: Logo fährt von oben ein, der Rest blendet auf */
+    #bigzu { transition: transform 1.1s var(--ease); } .hdr.zuT .dots { transition: top 1.1s var(--ease); }
     .hdr .big { translate: 0 -112%; transition: translate .6s cubic-bezier(.5,0,.75,0); }
     .site.open .hdr .big { translate: 0 0; transition: translate 1.5s var(--ease) .55s; }
     .hdr .m, .ftog, .pg { opacity: 0; transition: opacity .35s ease; }
@@ -236,7 +238,7 @@
     .colon7.gone { opacity: 0; transition: none; }
     .fwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s var(--ease), margin-top .5s var(--ease); margin-top: 21px; }
     .fwrap.closed { grid-template-rows: 0fr; }
-    .site.fl #colG { padding-top: 14px; }   /* hält die Galerie auf Höhe, solange die Fläche aus dem Fluss ist (sonst springt scrollTop um 14 px) */
+    .site.fl .gal { padding-top: 14px; }   /* hält die Galerie auf Höhe, solange die Fläche aus dem Fluss ist (sonst springt scrollTop um 14 px) */
     .fwrap.nt { transition: none !important; }   /* zurück in den Fluss ohne Einrollen: sonst schiebt die schrumpfende Fläche die Galerie kurz nach unten */
     .site.fl .fwrap { position: fixed; left: 0; right: 0; z-index: 29; background: var(--bg); margin-top: 0; }   /* Leiste schmal + Klick auf Filter: Filter als Fläche unter der Leiste */
     .fscrim { position: absolute; inset: 0; z-index: 28; background: #000; opacity: 0; mix-blend-mode: multiply; pointer-events: none; transition: opacity .35s ease; }
@@ -274,8 +276,8 @@
     .tag.more, .mh, .mmenu { display: none; }
     .tag.more { font: inherit; font-size: 16px; border: 0; text-transform: none; letter-spacing: 0; }
 
-    .gal { display: block; padding: 0 var(--pad); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: row dense; column-gap: 10px; align-items: start; }
+    .gal { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; align-items: start; padding: 0 var(--pad); }   /* v197: zwei Spalten wie v75, links Querformat (Spalte 1 und 2), rechts Hochformat (Spalte 3), Gegenspalte scrollt langsamer */
+    .col.l { grid-column: 1 / 3; } .col.r { grid-column: 3; }
     .gfoot { display: flex; justify-content: space-between; align-items: flex-end; }
     .col { display: flex; flex-direction: column; }
     .ft.fl { justify-content: flex-start; }
@@ -288,17 +290,34 @@
       .col::-webkit-scrollbar { display: none; }
       .ft { margin-top: auto; }
       .ft.fl, .ft.fr { min-height: 280px; }
-      .gfoot .ft { margin-top: 0; min-height: 0; }
-      .fwrap { margin-top: 0; } .fwrap.closed { margin-top: 14px; }   /* zu: Filtertext-Mitte bis Galerie 25 px laut Figma */
+      .ft { margin-top: auto; }
+      .fwrap { margin-top: 0; } .fwrap.closed { margin-top: 14px; }
+      .fwrap { padding: 0 var(--pad); } .site.fl .fwrap { padding: 0; }   /* Filter liegt jetzt über beiden Spalten, nicht mehr im Scrollbereich */   /* zu: Filtertext-Mitte bis Galerie 25 px laut Figma */
+    }
+    @media (min-width: 1200px) {   /* v198: Filter nach Figma 574:4661 (Gruppen Architektur | Forschung), Klick macht die Spalte der Gruppe breit */
+      .gal { grid-template-columns: calc((100% - 20px) / 3 * 2 + 10px) calc((100% - 20px) / 3); transition: grid-template-columns .6s var(--ease); }
+      .gal.rw { grid-template-columns: calc((100% - 20px) / 3) calc((100% - 20px) / 3 * 2 + 10px); }
+      .col.l, .col.r { grid-column: auto; min-width: 0; }
+      .tags { grid-template-columns: calc(6 * var(--gp)) 1fr; column-gap: 0; padding: 40px 0 15px; }
+      .tm, .tt { display: contents; }
+      .tm .tag.main { grid-row: 1; height: 24px; margin-bottom: 9px; }
+      .tm .tag.main[href="#architektur"] { grid-column: 1; } .tm .tag.main[href="#forschung"] { grid-column: 2; }
+      .tm .tag.main[href="#thema"] { display: none; }
+      .tm .tag.main .ci { display: none; }
+      .tm .tag.main.on { font-weight: 700; }
+      .tg { grid-row: 2; padding-left: 15px; }
+      .tg:nth-child(1) { grid-column: 1; } .tg:nth-child(2) { grid-column: 2; }
+      .tag[href="#klimaschutz"] { order: -1; }
     }
     .it { margin-bottom: 98px; }
     .it img { display: block; width: 100%; height: auto; }
     .gal .it { transition: opacity .35s ease; }
-    @media (hover: hover) { .gal .grid:has(.it:hover) .it:not(:hover) { opacity: .8; } }   /* Hover auf eine Kachel: alle anderen auf 80 % Deckkraft (20 % transparent), die Kachel selbst bleibt unverändert */
+    @media (hover: hover) { .gal:has(.it:hover) .it:not(:hover) { opacity: .8; } }   /* Hover auf eine Kachel: alle anderen auf 80 % Deckkraft (20 % transparent), die Kachel selbst bleibt unverändert */
     .it .ph0 { display: block; width: 100%; background: #d9d6d1; }
     .it.hide { display: none; }
     .it .t { display: block; width: 143px; height: 29px; margin: 14px 0 0; background: #fff; border-radius: 5px; text-align: center; line-height: 29px; font-size: 18px; font-family: 'ApercuPro Mono', monospace; text-transform: uppercase; }
     .it .t.ts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; width: auto; height: auto; max-height: 64px; overflow: hidden; background: none; border-radius: 0; text-align: left; line-height: normal; letter-spacing: -.05em; }   /* Themen-Tags im Tag-Feld: je Tag ein weißes Feld wie bisher Architektur */
+    .it .t.ts i.on { background: #000; color: #fff; }   /* gewählter Filter: das passende Tag unter der Kachel invertiert */
     .it .t.ts i { font-style: normal; display: block; height: 29px; padding: 0 15px; background: #fff; border-radius: 5px; line-height: 29px; white-space: nowrap; }
     .it .n { display: flex; align-items: center; gap: 12px; margin-top: 14px; line-height: 22px; }   /* Titel steht in Zeile 1 direkt unter dem Bild, darunter die Tags */
     .it .n::before { content: ''; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid #000; border-radius: 50%; background: transparent; transition: background-color .2s ease; }   /* nur Outline, Füllung erst bei Hover auf der Kachel */
@@ -720,6 +739,16 @@
       .ft .ad .ln.sp span:last-child, .menu-foot .ln.sp span:last-child { margin-left: 0; }
       .ft .lk { width: 100%; justify-content: space-between; gap: 0; }
     }
+    @media (min-width: 1200px) {   /* v196: Mono-Zeilenhöhe einheitlich 24 px (Mark 2026-12-21). Ausnahmen: Faktenbox, Personenliste Team (36), Tag-Kacheln (Boxhöhe 29). Positionen so versetzt, dass der Text auf derselben Höhe bleibt. */
+      .hdr .m, .kt-h .m, .pd-top .m { line-height: 24px; margin-top: -1px; }   /* Menü 22 -> 24 */
+      .ftog { line-height: 24px; margin-top: -1px; }
+      .it .n { font-family: 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: normal; font-size: 26px; line-height: 33.15px; margin-top: 13px; }   /* Projekttitel unter den Kacheln: Apercu Regular, Größe wie der Intro-Text der Detailseiten, 26 / 33,15 (Mark 2026-12-21) */
+      .ft { line-height: 24px; }
+      .ub-nav a { line-height: 24px; margin-top: 6px; }   /* Submenü 36 -> 24: Text bleibt auf derselben Höhe */
+      .rf-h { line-height: 24px; padding: 1px 0 10px; }
+      .rf-r { line-height: 24px; } .rf-r > span { padding: 8px 0 12px; }
+      #ubBuero .ub-lead.l1 { margin-top: 74px; }   /* Intro Büro auf derselben Höhe wie der Titel der Projektseite (Textoberkante y 206 statt 225, Mark 2026-12-21) */
+    }
     @media (prefers-reduced-motion: reduce) {
       .ask .w i, .ask.out { transition-duration: .01s !important; transition-delay: 0s !important; }
       .hdr .big, .hdr .m, .ftog, .pg { transition-duration: .01s !important; transition-delay: 0s !important; }
@@ -762,7 +791,7 @@
     <header class="hdr" id="hdr">
       <span class="band"></span>
       <span class="bar" id="hbar"></span>
-      <svg class="big" id="big" viewBox="0 0 1438 185" aria-hidden="true"><path d="M155.389 109.608H40.6655C42.2158 138.581 56.4788 161.323 84.6946 161.323C107.639 161.323 119.422 150.731 128.104 131.415L151.048 141.385C136.475 171.915 116.941 185 84.6946 185C37.2548 185 14 146.058 14 104C14 61.9423 37.2548 23 84.6946 23C132.134 23 155.389 58.5154 155.389 97.4577V109.608ZM42.2158 85.9308H128.104C123.453 63.5 109.81 46.6769 84.6946 46.6769C59.5794 46.6769 46.8668 63.1885 42.2158 85.9308Z"/><path d="M225.774 25.4923V182.508H199.728V25.4923H225.774Z"/><path d="M395.999 182.508H369.953V78.7654C369.953 57.2692 360.341 46.6769 342.978 46.6769C319.723 46.6769 298.329 73.1577 298.329 116.773V182.508H272.283V25.4923H298.329V54.4654C309.801 34.2154 328.405 23 350.109 23C378.635 23 395.999 40.7577 395.999 71.9115V182.508Z"/><path d="M535.527 46.9885L517.854 62.2538C507.622 51.0385 500.18 46.6769 489.328 46.6769C478.476 46.6769 470.414 53.8423 470.414 66.6154C470.414 94.9654 542.969 89.0462 542.969 135.154C542.969 166.619 522.815 185 491.188 185C459.562 185 440.958 163.815 432.896 142.631L454.911 130.481C461.732 147.304 473.825 161.323 491.188 161.323C507.002 161.323 516.303 153.223 516.303 136.712C516.303 107.427 444.369 117.396 444.369 66.3038C444.369 42.0038 462.042 23 490.258 23C509.482 23 524.675 31.4115 535.527 46.9885Z"/><path d="M1034.42 109.608H919.697C921.247 138.581 935.51 161.323 963.726 161.323C986.67 161.323 998.453 150.731 1007.13 131.415L1030.08 141.385C1015.51 171.915 995.972 185 963.726 185C916.286 185 893.031 146.058 893.031 104C893.031 61.9423 916.286 23 963.726 23C1011.17 23 1034.42 58.5154 1034.42 97.4577V109.608ZM921.247 85.9308H1007.13C1002.48 63.5 988.841 46.6769 963.726 46.6769C938.61 46.6769 925.898 63.1885 921.247 85.9308Z"/><path d="M1104.8 25.4923V182.508H1078.76V25.4923H1104.8Z"/><path d="M1275.03 182.508H1248.98V78.7654C1248.98 57.2692 1239.37 46.6769 1222.01 46.6769C1198.75 46.6769 1177.36 73.1577 1177.36 116.773V182.508H1151.31V25.4923H1177.36V54.4654C1188.83 34.2154 1207.44 23 1229.14 23C1257.67 23 1275.03 40.7577 1275.03 71.9115V182.508Z"/><path d="M1414.56 46.9885L1396.88 62.2538C1386.65 51.0385 1379.21 46.6769 1368.36 46.6769C1357.51 46.6769 1349.45 53.8423 1349.45 66.6154C1349.45 94.9654 1422 89.0462 1422 135.154C1422 166.619 1401.85 185 1370.22 185C1338.59 185 1319.99 163.815 1311.93 142.631L1333.94 130.481C1340.76 147.304 1352.86 161.323 1370.22 161.323C1386.03 161.323 1395.33 153.223 1395.33 136.712C1395.33 107.427 1323.4 117.396 1323.4 66.3038C1323.4 42.0038 1341.07 23 1369.29 23C1388.51 23 1403.71 31.4115 1414.56 46.9885Z"/><path d="M580.006 25.4922H684.808V36.7076L610.703 158.831H687.599V182.508H575.976V171.292L649.771 49.1691H580.006V25.4922Z"/><path d="M728.527 25.4922H754.573V129.235C754.573 150.731 764.185 161.323 781.548 161.323C804.803 161.323 826.197 134.842 826.197 91.2268V25.4922H852.243V182.508H826.197V153.535C814.725 173.785 796.121 185 774.417 185C745.891 185 728.527 167.242 728.527 136.088V25.4922Z"/></svg>
+      <svg class="big" id="big" viewBox="0 0 1438 185" aria-hidden="true"><path d="M155.389 109.608H40.6655C42.2158 138.581 56.4788 161.323 84.6946 161.323C107.639 161.323 119.422 150.731 128.104 131.415L151.048 141.385C136.475 171.915 116.941 185 84.6946 185C37.2548 185 14 146.058 14 104C14 61.9423 37.2548 23 84.6946 23C132.134 23 155.389 58.5154 155.389 97.4577V109.608ZM42.2158 85.9308H128.104C123.453 63.5 109.81 46.6769 84.6946 46.6769C59.5794 46.6769 46.8668 63.1885 42.2158 85.9308Z"/><path d="M225.774 25.4923V182.508H199.728V25.4923H225.774Z"/><path d="M395.999 182.508H369.953V78.7654C369.953 57.2692 360.341 46.6769 342.978 46.6769C319.723 46.6769 298.329 73.1577 298.329 116.773V182.508H272.283V25.4923H298.329V54.4654C309.801 34.2154 328.405 23 350.109 23C378.635 23 395.999 40.7577 395.999 71.9115V182.508Z"/><path d="M535.527 46.9885L517.854 62.2538C507.622 51.0385 500.18 46.6769 489.328 46.6769C478.476 46.6769 470.414 53.8423 470.414 66.6154C470.414 94.9654 542.969 89.0462 542.969 135.154C542.969 166.619 522.815 185 491.188 185C459.562 185 440.958 163.815 432.896 142.631L454.911 130.481C461.732 147.304 473.825 161.323 491.188 161.323C507.002 161.323 516.303 153.223 516.303 136.712C516.303 107.427 444.369 117.396 444.369 66.3038C444.369 42.0038 462.042 23 490.258 23C509.482 23 524.675 31.4115 535.527 46.9885Z"/><path d="M1034.42 109.608H919.697C921.247 138.581 935.51 161.323 963.726 161.323C986.67 161.323 998.453 150.731 1007.13 131.415L1030.08 141.385C1015.51 171.915 995.972 185 963.726 185C916.286 185 893.031 146.058 893.031 104C893.031 61.9423 916.286 23 963.726 23C1011.17 23 1034.42 58.5154 1034.42 97.4577V109.608ZM921.247 85.9308H1007.13C1002.48 63.5 988.841 46.6769 963.726 46.6769C938.61 46.6769 925.898 63.1885 921.247 85.9308Z"/><path d="M1104.8 25.4923V182.508H1078.76V25.4923H1104.8Z"/><path d="M1275.03 182.508H1248.98V78.7654C1248.98 57.2692 1239.37 46.6769 1222.01 46.6769C1198.75 46.6769 1177.36 73.1577 1177.36 116.773V182.508H1151.31V25.4923H1177.36V54.4654C1188.83 34.2154 1207.44 23 1229.14 23C1257.67 23 1275.03 40.7577 1275.03 71.9115V182.508Z"/><path d="M1414.56 46.9885L1396.88 62.2538C1386.65 51.0385 1379.21 46.6769 1368.36 46.6769C1357.51 46.6769 1349.45 53.8423 1349.45 66.6154C1349.45 94.9654 1422 89.0462 1422 135.154C1422 166.619 1401.85 185 1370.22 185C1338.59 185 1319.99 163.815 1311.93 142.631L1333.94 130.481C1340.76 147.304 1352.86 161.323 1370.22 161.323C1386.03 161.323 1395.33 153.223 1395.33 136.712C1395.33 107.427 1323.4 117.396 1323.4 66.3038C1323.4 42.0038 1341.07 23 1369.29 23C1388.51 23 1403.71 31.4115 1414.56 46.9885Z"/><g id="bigzu"><path d="M580.006 25.4922H684.808V36.7076L610.703 158.831H687.599V182.508H575.976V171.292L649.771 49.1691H580.006V25.4922Z"/><path d="M728.527 25.4922H754.573V129.235C754.573 150.731 764.185 161.323 781.548 161.323C804.803 161.323 826.197 134.842 826.197 91.2268V25.4922H852.243V182.508H826.197V153.535C814.725 173.785 796.121 185 774.417 185C745.891 185 728.527 167.242 728.527 136.088V25.4922Z"/></g></svg>
       <a class="logo l" id="back" href="#" aria-label="eins, zurück zur Startbühne"><svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg></a>
       <a class="m p on" href="#projekte">[<span class="bk">&nbsp;</span>] Projekte</a>
       <a class="dots" id="dotsBack" href="#" aria-label="zurück zur Startbühne"></a>
@@ -775,34 +804,17 @@
       <div class="fbar"></div>
     <div class="fwrap closed" id="fwrap"><div><div class="tags"><div class="tm"><a class="tag main" href="#architektur"><span class="ci"></span>Architektur</a><a class="tag main" href="#forschung"><span class="ci"></span>Forschung</a><a class="tag main" href="#thema"><span class="ci"></span>Themen</a></div><div class="tt"><div class="tg"><a class="tag" href="#holzbau">[<span class="bk">&nbsp;</span>]&nbsp;Holzbau</a><a class="tag" href="#quartier">[<span class="bk">&nbsp;</span>]&nbsp;Quartier</a><a class="tag" href="#baugruppe">[<span class="bk">&nbsp;</span>]&nbsp;Baugruppe</a><a class="tag" href="#wohnbau">[<span class="bk">&nbsp;</span>]&nbsp;Wohnbau</a><a class="tag" href="#bestand">[<span class="bk">&nbsp;</span>]&nbsp;Bestand</a></div><div class="tg"><a class="tag wrap2" href="#klimawandelanpassung">[<span class="bk">&nbsp;</span>]&nbsp;<span class="wr">Klimawandel&shy;anpassung</span></a><a class="tag" href="#klimaschutz">[<span class="bk">&nbsp;</span>]&nbsp;Klimaschutz</a><a class="tag" href="#kreislaufwirtschaft">[<span class="bk">&nbsp;</span>]&nbsp;Kreislaufwirtschaft</a><a class="tag" href="#partizipation">[<span class="bk">&nbsp;</span>]&nbsp;Partizipation</a><a class="tag" href="#prozessgestaltung">[<span class="bk">&nbsp;</span>]&nbsp;Prozessgestaltung</a></div><button class="tag more" id="moreBtn" type="button" aria-expanded="false">+ Mehr...</button></div></div></div></div>
     <main class="gal" id="gal">
-      <div class="col" id="colG">
-        <div class="grid">
+      <div class="col l" id="colG">
 <article class="it w" data-href="projekt/gleis-21.html" style="--o:1" data-tags="architektur thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b1.jpg" width="930" height="622" alt="Gleis 21" loading="lazy"><span class="n">Gleis 21</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
-<article class="it" style="--o:2" data-tags="architektur forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="3x0 (Bild folgt)"></div><span class="n">3x0</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
-<article class="it" data-href="projekt/klimademo.html" style="--o:3" data-tags="architektur forschung baugruppe klimaschutz"><img src="img/projekte/klimademo-titel.jpg" width="459" height="559" alt="Klimademo" loading="lazy"><span class="n">Klimademo</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
 <article class="it w" style="--o:4" data-tags="architektur forschung thema quartier baugruppe wohnbau partizipation"><img src="img/projekte/b2.jpg" width="930" height="622" alt="die Hauswirtschaft" loading="lazy"><span class="n">die Hauswirtschaft</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="partizipation">Partizipation</i></span></article>
-<article class="it" style="--o:5;--c:#7a8e73" data-tags="forschung klimaschutz kreislaufwirtschaft"><img src="img/projekte/r1.jpg" width="459" height="559" alt="Re:Concrete" loading="lazy"><span class="n">Re:Concrete</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
-<article class="it" style="--o:6;--c:#d8af57" data-tags="forschung klimawandelanpassung klimaschutz"><img src="img/projekte/r5.jpg" width="459" height="559" alt="HTK" loading="lazy"><span class="n">HTK</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
 <article class="it w" style="--o:7" data-tags="architektur thema holzbau baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b4.jpg" width="930" height="622" alt="Auenweide" loading="lazy"><span class="n">Auenweide</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
-<article class="it" style="--o:8;--c:#597384" data-tags="forschung quartier bestand"><img src="img/projekte/r7.jpg" width="459" height="559" alt="Stadtwandel" loading="lazy"><span class="n">Stadtwandel</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span></article>
-<article class="it" style="--o:9;--c:#597384" data-tags="architektur forschung quartier bestand"><img src="img/projekte/r6.jpg" width="459" height="559" alt="Transform_Ternitz" loading="lazy"><span class="n">Transform_Ternitz</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span></article>
 <article class="it w" style="--o:10" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimawandelanpassung klimaschutz kreislaufwirtschaft partizipation"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Wiener Luft (Bild folgt)"></div><span class="n">Wiener Luft</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i><i data-k="partizipation">Partizipation</i></span></article>
-<article class="it" style="--o:11" data-tags="forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Kraisbau (Bild folgt)"></div><span class="n">Kraisbau</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
-<article class="it" style="--o:12" data-tags="thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Planetare Grenzen (Bild folgt)"></div><span class="n">Planetare Grenzen</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
 <article class="it w" style="--o:13" data-tags="architektur holzbau wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ott (Bild folgt)"></div><span class="n">Ott</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
-<article class="it" style="--o:14" data-tags="architektur thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Atmosphärenbilanz (Bild folgt)"></div><span class="n">Atmosphärenbilanz</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
-<article class="it" style="--o:15" data-tags="architektur thema bestand"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Bestandstransformation (Bild folgt)"></div><span class="n">Bestandstransformation</span><span class="t ts"><i data-k="bestand">Bestand</i></span></article>
 <article class="it w" style="--o:16" data-tags="architektur quartier wohnbau"><img src="img/projekte/lelac.jpg" width="930" height="622" alt="LeLac" loading="lazy"><span class="n">LeLac</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i></span></article>
-<article class="it" style="--o:17" data-tags="thema klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="RE:USE (Bild folgt)"></div><span class="n">RE:USE</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
-<article class="it" style="--o:18;--c:#d8af57" data-tags="architektur thema klimaschutz"><img src="img/projekte/r4.jpg" width="459" height="559" alt="Ökobilanzierung" loading="lazy"><span class="n">Ökobilanzierung</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i></span></article>
 <article class="it w" style="--o:19" data-tags="architektur forschung thema holzbau quartier baugruppe wohnbau klimaschutz partizipation"><img src="img/projekte/b3.jpg" width="930" height="622" alt="vis à vis" loading="lazy"><span class="n">vis à vis</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
-<article class="it" style="--o:20;--c:#d8af57" data-tags="architektur thema baugruppe partizipation"><img src="img/projekte/r2.jpg" width="459" height="559" alt="Partizipation" loading="lazy"><span class="n">Partizipation</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span></article>
-<article class="it" style="--o:21" data-tags="thema baugruppe partizipation"><img src="img/projekte/soziokratie.jpg" width="459" height="559" alt="Soziokratie" loading="lazy"><span class="n">Soziokratie</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span></article>
 <article class="it w" style="--o:22" data-tags="architektur thema quartier baugruppe wohnbau klimawandelanpassung klimaschutz partizipation"><img src="img/projekte/b5.jpg" width="930" height="620" alt="Wohnprojekt Wien" loading="lazy"><span class="n">Wohnprojekt Wien</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="baugruppe">Baugruppe</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="partizipation">Partizipation</i></span></article>
 <article class="it w" style="--o:23" data-tags="architektur holzbau quartier wohnbau klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Mainz (Bild folgt)"></div><span class="n">Mainz</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
 <article class="it w" style="--o:24" data-tags="architektur forschung thema holzbau quartier wohnbau bestand klimaschutz"><div class="ph0" style="aspect-ratio:930/622" role="img" aria-label="Ternitz (Bild folgt)"></div><span class="n">Ternitz</span><span class="t ts"><i data-k="holzbau">Holzbau</i><i data-k="quartier">Quartier</i><i data-k="wohnbau">Wohnbau</i><i data-k="bestand">Bestand</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
-        </div>
-        <div class="gfoot">
 <footer class="ft fl" style="--o:98"><div class="ad">
         <div class="r1"><span>einszueins architektur</span><span class="zt">zt</span><span>gmbh</span></div>
         <svg class="globe" viewBox="0 0 76 61" fill="none" stroke="#000" stroke-width="1.6" aria-hidden="true"><ellipse cx="38" cy="30.5" rx="36" ry="28.8"/><path d="M2 30.5h72M8 14.3c18 5.4 42 5.4 60 0M8 46.7c18-5.4 42-5.4 60 0"/><path class="gf"/></svg>
@@ -811,9 +823,24 @@
         <div class="ln rt"><a href="mailto:office@einszueins.at">office@einszueins.at</a></div>
         <span class="l4">1020 wien</span><span class="r4">Österreich</span>
       </div></footer>
+</div>
+<div class="col r" id="colR">
+<article class="it" style="--o:2" data-tags="architektur forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="3x0 (Bild folgt)"></div><span class="n">3x0</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" data-href="projekt/klimademo.html" style="--o:3" data-tags="architektur forschung baugruppe klimaschutz"><img src="img/projekte/klimademo-titel.jpg" width="459" height="559" alt="Klimademo" loading="lazy"><span class="n">Klimademo</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it" style="--o:5;--c:#7a8e73" data-tags="forschung klimaschutz kreislaufwirtschaft"><img src="img/projekte/r1.jpg" width="459" height="559" alt="Re:Concrete" loading="lazy"><span class="n">Re:Concrete</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:6;--c:#d8af57" data-tags="forschung klimawandelanpassung klimaschutz"><img src="img/projekte/r5.jpg" width="459" height="559" alt="HTK" loading="lazy"><span class="n">HTK</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it" style="--o:8;--c:#597384" data-tags="forschung quartier bestand"><img src="img/projekte/r7.jpg" width="459" height="559" alt="Stadtwandel" loading="lazy"><span class="n">Stadtwandel</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span></article>
+<article class="it" style="--o:9;--c:#597384" data-tags="architektur forschung quartier bestand"><img src="img/projekte/r6.jpg" width="459" height="559" alt="Transform_Ternitz" loading="lazy"><span class="n">Transform_Ternitz</span><span class="t ts"><i data-k="quartier">Quartier</i><i data-k="bestand">Bestand</i></span></article>
+<article class="it" style="--o:11" data-tags="forschung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Kraisbau (Bild folgt)"></div><span class="n">Kraisbau</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:12" data-tags="thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Planetare Grenzen (Bild folgt)"></div><span class="n">Planetare Grenzen</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:14" data-tags="architektur thema klimawandelanpassung klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Atmosphärenbilanz (Bild folgt)"></div><span class="n">Atmosphärenbilanz</span><span class="t ts"><i data-k="klimawandelanpassung">Klimawandelanpassung</i><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:15" data-tags="architektur thema bestand"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="Bestandstransformation (Bild folgt)"></div><span class="n">Bestandstransformation</span><span class="t ts"><i data-k="bestand">Bestand</i></span></article>
+<article class="it" style="--o:17" data-tags="thema klimaschutz kreislaufwirtschaft"><div class="ph0" style="aspect-ratio:459/559" role="img" aria-label="RE:USE (Bild folgt)"></div><span class="n">RE:USE</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i><i data-k="kreislaufwirtschaft">Kreislaufwirtschaft</i></span></article>
+<article class="it" style="--o:18;--c:#d8af57" data-tags="architektur thema klimaschutz"><img src="img/projekte/r4.jpg" width="459" height="559" alt="Ökobilanzierung" loading="lazy"><span class="n">Ökobilanzierung</span><span class="t ts"><i data-k="klimaschutz">Klimaschutz</i></span></article>
+<article class="it" style="--o:20;--c:#d8af57" data-tags="architektur thema baugruppe partizipation"><img src="img/projekte/r2.jpg" width="459" height="559" alt="Partizipation" loading="lazy"><span class="n">Partizipation</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span></article>
+<article class="it" style="--o:21" data-tags="thema baugruppe partizipation"><img src="img/projekte/soziokratie.jpg" width="459" height="559" alt="Soziokratie" loading="lazy"><span class="n">Soziokratie</span><span class="t ts"><i data-k="baugruppe">Baugruppe</i><i data-k="partizipation">Partizipation</i></span></article>
 <footer class="ft fr" style="--o:99"><div class="lk"><a href="#datenschutz">Datenschutz</a><a href="#impressum">Impressum</a></div></footer>
-        </div>
-      </div>
+</div>
     </main>
     </div>
 
@@ -1027,6 +1054,7 @@
 
     let cur = [0, 0], busy = false, opened = false;
     function setCounter(i) {
+      colon.classList.toggle('lg', !!PAIRS[i][0].logo);   // Logo-Slide: Doppelpunkt in den Proportionen der Kopfzeile (Punkt 8, Abstand 4 bei Logo 88 px)
       counter.textContent = String(i + 1).padStart(2, '0') + '/' + String(PAIRS.length).padStart(2, '0');
     }
     function setLink(k) {
@@ -1086,17 +1114,20 @@
       if (opened || busy) return;
       opened = true;
       arc.style.animationPlayState = 'paused';
+      introHold = deskMq.matches && !document.documentElement.classList.contains('noanim') && !reduce;
       site.scrollTop = 0; vs = vt = 0; render(); document.querySelectorAll('.col').forEach(c => { c.scrollTop = 0; }); last.fill(0);
       history.replaceState(null, '', '#' + PAIRS[cur[k]][k].s);
       // Slide-Headline deckt sich mit Filter-Tag: Filter offen, Tag schwarz markiert
       const hit = [...document.querySelectorAll('.tag')].filter(t => t.getAttribute('href') === '#' + ({ bestandstransformation: 'bestand' }[PAIRS[cur[k]][k].s] || PAIRS[cur[k]][k].s));
       document.querySelectorAll('.tag').forEach(t => t.classList.toggle('on', hit.includes(t)));
       fwrap.classList.toggle('closed', !hit.length);
-      applyFilter();
+      applyFilter(); setSide(hit.length ? grpOf(hit[0]) : 'ar');
       setMore(hit.some(t => t.classList.contains('x')));
       setFtog(!hit.length); ftog.setAttribute('aria-expanded', String(!!hit.length));
+      render();   // Höhe neu rechnen, jetzt wo der Filter offen ist ("zu" fährt gegebenenfalls gleich mit hoch)
+      if (introHold) setTimeout(() => { introHold = false; render(); }, 900);   // nach dem Wechsel Intro-Punkte zu Seitenpunkte
       if (deskMq.matches && !reduce) {                           // Punkte bleiben stehen und werden schwarz, die Seitenpunkte liegen deckungsgleich darunter
-        colon.classList.add('ink'); setTimeout(() => { if (opened) colon.classList.add('gone'); }, 800);
+        colon.classList.remove('lg'); colon.classList.add('ink'); setTimeout(() => { if (opened) colon.classList.add('gone'); }, 800);
       } else { colon.classList.remove('on'); colon.classList.add('off'); }
       counterBox.classList.add('off');
       site.classList.add('open'); site.setAttribute('aria-hidden', 'false');
@@ -1109,7 +1140,7 @@
       site.classList.remove('open'); site.setAttribute('aria-hidden', 'true');
       history.replaceState(null, '', location.pathname + location.search);
       setTimeout(() => {
-        colon.classList.remove('off', 'gone', 'ink'); colon.classList.add('on');
+        colon.classList.remove('off', 'gone', 'ink'); colon.classList.add('on'); colon.classList.toggle('lg', !!PAIRS[cur[0]][0].logo);
         counterBox.classList.remove('off');
         opened = false; arc.style.animationPlayState = 'running';
         setKontakt(false, true); setUeber(false, true); pdClose(true);           // Kontakt und Über uns schließen mit, egal über welchen Rückweg
@@ -1245,7 +1276,14 @@
     const items = [...document.querySelectorAll('.gal .it')];   // nur Galerie, nicht die Projektkarte auf Haltung
     items.forEach(it => { const h = it.dataset.href; if (!h) return; it.style.cursor = 'pointer'; it.addEventListener('click', () => { location.href = h; }); });   // Kachel öffnet die eigene Projektseite (projekt/<name>.html)
     items.forEach(it => it.querySelectorAll('.t.ts i').forEach((i, n) => { i.dataset.i = n; }));   // Ausgangsreihenfolge merken
+    const colL = $('colG'), colR = $('colR');
+    function shuffle() {   // Kacheln mischen: links Querformat, rechts Hochformat, jede Spalte neu; --o folgt der neuen Reihenfolge (Handy, eine Liste)
+      const a = items.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      const fl = colL.querySelector('.ft.fl'), fr = colR.querySelector('.ft.fr');
+      a.forEach((it, n) => { it.style.setProperty('--o', n + 1); (it.classList.contains('w') ? colL : colR).insertBefore(it, it.classList.contains('w') ? fl : fr); });
+    }
     function applyFilter() {
+      shuffle();
       const keyOf = t => t.getAttribute('href').slice(1);   // Multiselect: eine Hierarchie-1-Auswahl UND mindestens eines der gewählten Themen-Tags
       const main = tagEls.find(t => t.classList.contains('main') && t.classList.contains('on')), mk = main && keyOf(main);
       const avail = new Set(); items.forEach(it => { const tg = it.dataset.tags.split(' '); if (!mk || tg.includes(mk)) tg.forEach(k => avail.add(k)); });   // Themen-Tags ohne Projekt in der gewählten Hierarchie ausblenden
@@ -1253,24 +1291,28 @@
       const tk = tagEls.filter(t => !t.classList.contains('main') && t.classList.contains('on')).map(keyOf);
       items.forEach(it => { const tg = it.dataset.tags.split(' '); it.classList.toggle('hide', !!(mk && !tg.includes(mk)) || (tk.length > 0 && !tk.some(k => tg.includes(k)))); });
       items.forEach(it => { const box = it.querySelector('.t.ts'); if (!box) return;   // Anzeige auf 2 Zeilen begrenzt (CSS), bei Filter rückt der gewählte Tag nach vorn, damit er sichtbar bleibt; sonst Reihenfolge = Rangfolge des Projekts
-        [...box.children].sort((a, b) => (tk.includes(a.dataset.k) ? 0 : 1) - (tk.includes(b.dataset.k) ? 0 : 1) || a.dataset.i - b.dataset.i).forEach(i => box.appendChild(i)); });
+        [...box.children].forEach(i => i.classList.toggle('on', tk.includes(i.dataset.k))); [...box.children].sort((a, b) => (tk.includes(a.dataset.k) ? 0 : 1) - (tk.includes(b.dataset.k) ? 0 : 1) || a.dataset.i - b.dataset.i).forEach(i => box.appendChild(i)); });
       // Handy: Ausgewählte zuerst (--ord für CSS order), die ersten 3 Themen-Tags sichtbar, Rest hinter Mehr; Hauptfilter: Ausgewählter oben
       tagEls.filter(t => t.classList.contains('main')).forEach((t, i) => t.style.setProperty('--ord', t.classList.contains('on') ? -1 : i));
       tagEls.filter(t => !t.classList.contains('main') && !t.classList.contains('nx')).sort((a, b) => (a.classList.contains('on') ? 0 : 1) - (b.classList.contains('on') ? 0 : 1) || tagEls.indexOf(a) - tagEls.indexOf(b)).forEach((t, i) => { t.style.setProperty('--ord', i); t.classList.toggle('x', i >= 3); });
       document.querySelectorAll('.col').forEach(c => { c.scrollTop = 0; }); last.fill(0);
     }
+    const galEl = $('gal'), grpOf = t => t.classList.contains('main') ? (t.getAttribute('href') === '#forschung' ? 'fo' : 'ar') : (t.closest('.tg') === tagsEl.querySelectorAll('.tg')[1] ? 'fo' : 'ar');
+    function setSide(side) { galEl.classList.toggle('rw', side === 'fo' && tagEls.some(t => t.classList.contains('on'))); }   // Forschung gewählt: rechte Spalte breit; nichts gewählt: Ausgangsbild
     tagEls.forEach(t => t.addEventListener('click', e => {
       e.preventDefault();
       const was = t.classList.contains('on');
       if (t.classList.contains('main')) tagEls.forEach(x => { if (x.classList.contains('main')) x.classList.remove('on'); });   // Hierarchie 1: nur eine
       else tagEls.forEach(x => { if (!x.classList.contains('main')) x.classList.remove('on'); });                           // Themen-Tags: ebenfalls nur eins
-      t.classList.toggle('on', !was);                                                                                       // Kombination: eine Hierarchie 1 + ein Themen-Tag
+      t.classList.toggle('on', !was);
+      setSide(!was ? grpOf(t) : (tagEls.find(x => x.classList.contains('on')) ? grpOf(tagEls.find(x => x.classList.contains('on'))) : 'ar'));                                                                                       // Kombination: eine Hierarchie 1 + ein Themen-Tag
       applyFilter();
     }));
     function placeFtog() {
       const colG = $('colG');
-      if (deskMq.matches) { if (fwrap.parentNode !== colG) colG.insertBefore(fwrap, colG.firstChild); if (ftog.parentNode !== hdrEl) hdrEl.appendChild(ftog); }
-      else { if (fwrap.parentNode !== pg) pg.insertBefore(fwrap, $('gal')); if (ftog.parentNode !== pg) pg.insertBefore(ftog, fwrap); }
+      if (fwrap.parentNode !== pg) pg.insertBefore(fwrap, $('gal'));   // zwei Spalten: Filter steht über beiden
+      if (deskMq.matches) { if (ftog.parentNode !== hdrEl) hdrEl.appendChild(ftog); }
+      else if (ftog.parentNode !== pg) pg.insertBefore(ftog, fwrap);
     }
     let flT = 0;
     function flDone() { clearTimeout(flT); fwrap.classList.add('nt'); site.classList.remove('fl', 'fl-out'); fwrap.classList.add('closed'); fwrap.style.top = ''; requestAnimationFrame(() => requestAnimationFrame(() => fwrap.classList.remove('nt'))); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); }
@@ -1291,10 +1333,11 @@
       if (compact) { flClose(); return; }
       const closed = fwrap.classList.toggle('closed');
       setFtog(closed); ftog.setAttribute('aria-expanded', String(!closed));
+      render();
     });
     ['wheel', 'touchmove'].forEach(ev => site.addEventListener(ev, e => { if (site.classList.contains('fl') && (ev === 'touchmove' || e.deltaY)) flClose(); }, { passive: true }));   // erneutes Scrollen schließt die Fläche
-    site.addEventListener('wheel', e => {                       // ausgeklappt und runterscrollen: Filter springt auf eingeklappt, Klick öffnet danach die Fläche unter der Leiste
-      if (e.deltaY > 0 && deskMq.matches && opened && !site.classList.contains('fl') && !fwrap.classList.contains('closed')) { fwrap.classList.add('closed'); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); }
+    site.addEventListener('wheel', e => {                       // ausgeklappt und runterscrollen: Filter bleibt offen, bis die Kopfzeile eingerastet ist, erst dann klappt er zu, Klick öffnet danach die Fläche unter der Leiste
+      if (e.deltaY > 0 && deskMq.matches && opened && !site.classList.contains('fl') && !fwrap.classList.contains('closed') && vt >= geo().ftog0 - geo().ftogF - .5) { fwrap.classList.add('closed'); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); }
     }, { passive: true });
     const cols = [...document.querySelectorAll('.col')], last = cols.map(() => 0), FOLLOW = .35;  // Gegenspalte folgt mit 35 % Tempo
     cols.forEach((c, i) => c.addEventListener('scroll', () => {
@@ -1311,12 +1354,14 @@
     function geo() {
       const u = site.clientWidth / 1438, desk = deskMq.matches;
       const d0 = innerWidth * .034, dots0 = Math.min(site.clientHeight / 2, 580 * u);
-      const dEnd = dots0 + d0 * 1.96 / 2 + d0 / 2, ftog0 = Math.max(dEnd + 12, 549 * u);   // halber Abstand Punkte zu Filter
+      const tileH = ((site.clientWidth - 60) / 3 * 2 + 10) * 622 / 930, want = innerHeight - 236 - tileH / 4, ez0 = Math.max(0, 215 * u + 23 + 20 - (dots0 - d0 * 1.48)), dEnd0 = dots0 + d0 * 1.96 / 2 + d0 / 2, ez = !introHold && (ez0 > 0 || (!fwrap.classList.contains('closed') && want < dEnd0 + 12)) ? Math.max(ez0, 1) : 0, sh = 0, dotsP = dots0, dEnd = dEnd0, ftog0 = ez > 0 ? 215 * u - 1 : Math.max(dEnd + 12, 215 * u, Math.min(549 * u, innerHeight - 236 - tileH / 3));   // Filter nie höher als die Menüleiste; bei ausgefahrenem "zu" steht er genau auf Menühöhe   // Punkte bleiben mittig (Intro-Punkte liegen deckungsgleich darunter); Filter rückt hoch, damit bei offenem Filter mindestens 1/3 der Querformat-Kachel im Fenster steht (Mark 2026-12-22)
       return desk
-        ? { desk, Hl: 185 * u, menu0: 215 * u, menuF: 20, dots0, dotsF: 28, d0, sp0: d0 * 1.96, ftog0, ftogF: 40 }   // ftogF 40: farbiger Streifen oben endet 20 px unter den Menüpunkten (gleicher Abstand wie darüber)
-        : { desk, Hl: 185 * u, menu0: 62, menuF: 62, dots0: 150, dotsF: 31, d0: 22, sp0: 48, ftog0: 215, ftogF: 100 };
+        ? { desk, Hl: 185 * u, menu0: 215 * u, sh, ez, menuF: 20, dots0, dotsP, dotsF: 28, d0, sp0: d0 * 1.96, ftog0, ftogF: 40 }   // ftogF 40: farbiger Streifen oben endet 20 px unter den Menüpunkten (gleicher Abstand wie darüber)
+        : { desk, Hl: 185 * u, menu0: 62, sh: 0, ez: 0, menuF: 62, dots0: 150, dotsP: 150, dotsF: 31, d0: 22, sp0: 48, ftog0: 215, ftogF: 100 };
     }
     let lastD = 0;
+    let introHold = false;   // Klick im Intro: Seitenpunkte bleiben zuerst in der Mitte (deckungsgleich mit den Intro-Punkten), erst danach fährt das "zu" hoch
+    let zuLast = null, zuTm = 0;
     function render() {
       const g = geo(), D = g.ftog0 - g.ftogF;
       site.style.setProperty('--dotc', g.dots0 + 'px');
@@ -1325,13 +1370,17 @@
       lastD = D;
       const sc = g.desk ? (vs = Math.max(0, Math.min(D, vs))) : site.scrollTop;
       vt = Math.max(0, Math.min(D, vt));
-      big.style.transform = 'translateY(' + (-sc) + 'px)';
+      big.style.transform = 'translateY(' + (-sc - g.sh - Math.max(0, g.Hl + 6 - D) * clamp01(sc / D)) + 'px)';   // kurzer Scrollweg (niedriges Fenster): Logo fährt trotzdem ganz hinaus, kein Rest vom s
+      const zuOn = g.desk && g.ez > 0 && !site.classList.contains('kt-on');   // Punkte würden die Menüleiste berühren: "zu" fährt komplett aus dem Logo, Punkte wandern in seine Lücke (ohne Zwischenstufen)
+      if (zuOn !== zuLast) { if (zuLast !== null) { hdr.classList.add('zuT'); clearTimeout(zuTm); zuTm = setTimeout(() => hdr.classList.remove('zuT'), 1200); } zuLast = zuOn; }
+      $('bigzu').style.transform = zuOn ? 'translateY(-200px)' : '';   // "zu" schiebt 1:1 nach oben aus dem Logo, die Punkte nehmen seinen Platz ein
       const lo = clamp01((sc - g.Hl * .55) / (g.Hl * .45));
       hLogos.forEach(l => { l.style.opacity = lo; l.style.transform = 'translateY(' + (1 - lo) * -10 + 'px)'; l.style.pointerEvents = lo > .5 ? 'auto' : 'none'; });
-      hMenu.forEach(m => { m.style.top = Math.max(g.menuF, g.menu0 - sc) + 'px'; });
-      $('hbar').style.top = (Math.max(g.menuF, g.menu0 - sc) - 6) + 'px';
-      const dD = Math.min(g.dots0 - g.dotsF, D), t0 = site.classList.contains('kt-on') ? 0 : clamp01(sc / dD), t = t0 * t0 * (3 - 2 * t0);   // Punkte kommen auch bei kurzem Scrollweg oben an; auf Kontakt bleiben sie groß in der Mitte
-      dotsEl.style.setProperty('--yc', lerp(g.dots0, g.dotsF, t0) + 'px');
+      const mt = g.desk && g.ez > 0 ? g.menu0 - (g.menu0 - g.menuF) * clamp01(sc / D) : Math.max(g.menuF, g.menu0 - g.sh - sc);   // niedriges Fenster: Menü erreicht die Kopfzeile genau mit dem Filter
+      hMenu.forEach(m => { m.style.top = mt + 'px'; });
+      $('hbar').style.top = (mt - 6) + 'px';
+      const dS = site.classList.contains('kt-on') ? g.dots0 : (g.desk && g.ez > 0 ? 104 * (site.clientWidth / 1438) : g.dotsP), dD = Math.min(dS - g.dotsF, D), t0 = site.classList.contains('kt-on') ? 0 : clamp01(sc / dD), t = t0 * t0 * (3 - 2 * t0);   // Punkte kommen auch bei kurzem Scrollweg oben an; auf Kontakt bleiben sie groß in der Mitte
+      dotsEl.style.setProperty('--yc', lerp(dS, g.dotsF, t0) + 'px');
       dotsEl.style.setProperty('--d', lerp(g.d0, 7, t) + 'px');
       dotsEl.style.setProperty('--sp', lerp(g.sp0, 13, t) + 'px');
       $('ftog').style.top = lerp(g.ftog0, g.menuF, clamp01(sc / D)) + 'px';   // wandert in die weiße Leiste, auf Höhe der Menüpunkte
@@ -1461,7 +1510,7 @@
         layers.forEach((arr, k) => { place(arr[0].img, k, 'in'); place(arr[0].lbl, k, 'in'); });
         stage.classList.add('shown'); colon.classList.add('on'); counterBox.classList.add('on');
         startRing();
-        if (entry) { document.documentElement.classList.add('noanim'); openSite(0); colon.classList.add('gone'); tagEls.forEach(t => t.classList.remove('on')); applyFilter(); fwrap.classList.add('closed'); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); history.replaceState(null, '', location.pathname + location.search); if (entry === 'buero') setUeber(true, true); else if (entry === 'kontakt') setKontakt(true, true); }
+        if (entry) { document.documentElement.classList.add('noanim'); openSite(0); colon.classList.add('gone'); tagEls.forEach(t => t.classList.remove('on')); applyFilter(); fwrap.classList.add('closed'); render(); setFtog(true); ftog.setAttribute('aria-expanded', 'false'); history.replaceState(null, '', location.pathname + location.search); if (entry === 'buero') setUeber(true, true); else if (entry === 'kontakt') setKontakt(true, true); }
         void document.body.offsetHeight;   // Zielzustand festschreiben, bevor die Sperre fällt
         requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.classList.remove('entry'); requestAnimationFrame(() => document.documentElement.classList.remove('noanim')); }));
         return;
