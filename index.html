@@ -188,7 +188,10 @@
     .counter { gap: 8px; align-items: center; transition: opacity .5s ease; opacity: 0; }
     .counter.on { opacity: 1; }
     .counter.off { opacity: 0; transition-duration: .3s; pointer-events: none; }   /* ausgeblendet = nicht klickbar (lag am Handy über Datenschutz auf Kontakt) */
-    @keyframes ring-fill { from { stroke-dashoffset: 43.98; } to { stroke-dashoffset: 0; } }
+    .ls-tabs .ls-ring { position: absolute; left: 0; top: 14px; width: 22.5px; height: 22.5px; }
+ #lsArc { animation: ring-fill 6s linear forwards; }
+ 
+ @keyframes ring-fill { from { stroke-dashoffset: 43.98; } to { stroke-dashoffset: 0; } }
     #auto-ring-arc { animation: ring-fill var(--hold, 8s) linear forwards; }
     #auto-ring-arc.idle { animation: none; }
 
@@ -523,7 +526,7 @@
     .pd .ub-nav { height: 69px; padding-top: 20px; }
     .pd .ub-nav a { top: 20px; }
     .pd-n { margin: 85px 0 0 var(--gm); font-weight: 400; font-size: 50px; line-height: 45px; min-height: 90px; }
-    .pd-body { position: relative; margin-top: 89px; min-height: 340px; padding: 0 0 57px calc(var(--gm) + 2 * var(--gp)); }   /* sichtbarer Abstand Vita-Ende zu weitere Partner dreifach (22 → 66 px) */
+    .pd-body { position: relative; margin-top: 89px; min-height: calc((2 * var(--gp) - var(--gg)) * 340 / 227 + 66px); padding: 0 0 57px calc(var(--gm) + 2 * var(--gp)); }   /* sichtbarer Abstand Vita-Ende zu weitere Partner dreifach (22 → 66 px) */
     .pd-c, .pd-v { width: calc(5 * var(--gp) - var(--gg)); margin: 0; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 24px; letter-spacing: -.05em; }
     .pd-v { list-style: none; margin-top: 72px; padding: 0; }
     .pd-c[hidden] + .pd-v { margin-top: 0; }
@@ -570,6 +573,8 @@
     .ls-tabs button { position: relative; display: block; padding: 0 0 0 35px; border: 0; background: none; color: #6e6e6e; font: 500 40px/52px 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; transition: color .2s ease; }
     .ls-tabs button.on { color: #000; cursor: default; }
     .ls-tabs button.on::before { content: ''; position: absolute; left: 0; top: 18px; width: 15px; height: 15px; border-radius: 50%; background: #000; }
+    .ls-tabs button.on::before { display: none; }   /* statt des Punkts läuft der Ring */
+    @media (prefers-reduced-motion: reduce) { .ls-tabs .ls-ring { display: none; } .ls-tabs button.on::before { display: block; } }
     @media (hover: hover) { .ls-tabs button:hover { color: #000; } }
     .ls-t { margin: 0; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 24px; letter-spacing: -.05em; }
     .ls-img { display: block; justify-self: end; width: calc(4 * var(--gp) - var(--gg)); height: auto; aspect-ratio: 453 / 305; object-fit: cover; }
@@ -606,7 +611,7 @@
       .hl-t h3 + p { margin-top: 53px; }                          /* Antwort ('Weil es sonst…') mit einer Leerzeile Abstand (17 + 36 px) zur Frage */
       .ub-dark h2, .pd-light h3, .hl-t h2, .hl-t h3, .ls-lead { font-weight: 400; font-size: 48px; line-height: 50px; }   /* Apercu 30/40 Medium wird überall Apercu Regular 48/50 (Figma ned med 48) */
       .ls-tabs button { font: 400 48px/50px 'ApercuPro', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
-      .ls-tabs button.on::before { top: 17px; }
+      .ls-tabs button.on::before { top: 17px; } .ls-tabs .ls-ring { top: 14px; }
       .ub-team .names { text-align: left; font-family: 'ApercuPro Mono', monospace; font-size: 18px; line-height: 36px; }
       .ub-team h3 { font-weight: 700; font-size: 18px; line-height: 36px; }
       .ub-team .nl .nm { padding: 0; }
@@ -665,8 +670,8 @@
       .ls-more { margin-top: 40px; padding: 0 16px; font-size: 18px; line-height: 36px; }
       .ls-row { display: block; margin-top: 106px; padding: 0 16px; }
       .ls-tabs li + li { margin-top: 6px; }
-      .ls-tabs button { padding-left: 25px; font-weight: 400; font-size: 30px; line-height: 40px; }
-      .ls-tabs button.on::before { top: 12px; }
+      .ls-tabs button { padding-left: 32px; font-weight: 400; font-size: 30px; line-height: 40px; }
+      .ls-tabs button.on::before { top: 12px; } .ls-tabs .ls-ring { top: 9px; }
       .ls-t { margin-top: 23px; font-size: 18px; }
       .ls-img { width: 100%; margin-top: 81px; aspect-ratio: 362 / 244; }   /* Abstand Text zu Bild halbiert (162 auf 81) */
       .ls-dark { margin-top: 21px; height: auto; }
@@ -923,7 +928,7 @@
         <p class="ls-lead">Wohnbau als sozial- und stadt&shy;prägende Aufgabe ist Ausgangspunkt für unsere Archi&shy;tektur- und Forschungsarbeit im Bestand und Neubau.<span id="lsMore" hidden><br><br>Die Spezialisierung auf ökologisches Bauen, Partizipation und kooperative Quartiersentwicklung verbindet synergetisch unsere Erfahrungen, Interessen und Stärken. Unsere Kernkompetenz ist der kooperative und interdisziplinäre Planungs- und Forschungsansatz. Die frühzeitige Einbindung aller Beteilig&shy;ten ist Grundlage für Innovation und Transformation, ganzheitliche Konzepte und eine nachhaltige, integrative Architektur. Dabei können wir auf jahrelange Erfahrung und mit Projektabläufen, Prozessdesign und Kommunikation zurückgreifen.</span></p>
         <p class="ls-more"><a id="lsMoreA" role="button" tabindex="0" aria-controls="lsMore" aria-expanded="false">Mehr lesen</a></p>
         <div class="ls-row">
-          <ul class="ls-tabs" id="lsTabs"><li><button type="button" class="on" aria-pressed="true">Planung</button></li><li><button type="button" aria-pressed="false">Beratung</button></li><li><button type="button" aria-pressed="false">Partizipation</button></li><li><button type="button" aria-pressed="false">Forschung</button></li></ul>
+          <ul class="ls-tabs" id="lsTabs"><li><button type="button" class="on" aria-pressed="true">Planung<svg class="ls-ring" aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/><circle id="lsArc" cx="9" cy="9" r="7" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="43.98" stroke-dashoffset="43.98" stroke-linecap="round" transform="rotate(-90 9 9)"/></svg></button></li><li><button type="button" aria-pressed="false">Beratung</button></li><li><button type="button" aria-pressed="false">Partizipation</button></li><li><button type="button" aria-pressed="false">Forschung</button></li></ul>
           <p class="ls-t" id="lsT">Wir bieten Architekturplanung für Bestand und Neubau von A-Z: Von der ersten Skizze bis zur Übergabe des fertig gestellten Gebäudes betreuen wir sämtliche Planungsphasen. Gerne übernehmen wir auch Generalplanungs- oder Projektsteuerungsleistungen. Gemeinsam mit ausgewählten Kooperationspartner:innen kümmern wir uns um Kosten, Termine, Behörden und koordinieren Fachplaner:innen und externe Expert:innen.</p>
           <img class="ls-img" id="lsImg" src="img/ueberuns/leistung.jpg" width="2000" height="1333" alt="Gleis 21" loading="lazy">
         </div>
@@ -1019,7 +1024,9 @@
        { t: 'eins', s: 'eins', logo: true, img: 'img/005-20260727-DSC_9162-799-Gerhild-LeLac-Luiza%20Puiu.jpg' }]
     ];
     const LOGO = '<svg viewBox="0 0 529 162" aria-hidden="true"><path d="M141.389 86.6077H26.6655C28.2158 115.581 42.4788 138.323 70.6946 138.323C93.6393 138.323 105.422 127.731 114.104 108.415L137.048 118.385C122.475 148.915 102.941 162 70.6946 162C23.2548 162 0 123.058 0 81C0 38.9423 23.2548 0 70.6946 0C118.134 0 141.389 35.5154 141.389 74.4577V86.6077ZM28.2158 62.9308H114.104C109.453 40.5 95.8097 23.6769 70.6946 23.6769C45.5794 23.6769 32.8668 40.1885 28.2158 62.9308Z"/><path d="M211.773 2.49219V159.508H185.728V2.49219H211.773Z"/><path d="M381.999 159.508H355.953V55.7654C355.953 34.2692 346.341 23.6769 328.978 23.6769C305.723 23.6769 284.329 50.1577 284.329 93.7731V159.508H258.283V2.49231H284.329V31.4654C295.801 11.2154 314.405 0 336.109 0C364.635 0 381.999 17.7577 381.999 48.9115V159.508Z"/><path d="M521.528 23.9885L503.854 39.2538C493.622 28.0385 486.18 23.6769 475.328 23.6769C464.476 23.6769 456.414 30.8423 456.414 43.6154C456.414 71.9654 528.969 66.0462 528.969 112.154C528.969 143.619 508.815 162 477.189 162C445.562 162 426.958 140.815 418.896 119.631L440.911 107.481C447.732 124.304 459.825 138.323 477.189 138.323C493.002 138.323 502.304 130.223 502.304 113.712C502.304 84.4269 430.369 94.3961 430.369 43.3038C430.369 19.0038 448.042 0 476.258 0C495.482 0 510.675 8.41154 521.528 23.9885Z"/></svg>';
-    const HOLD = 6000;                 // Ruhezeit zwischen zwei Wechseln
+    // Bildpaare zufällig pro Laden: rechte Bilder mischen, Logo-Slide (letztes Paar) bleibt
+    for (let i = PAIRS.length - 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [PAIRS[i][1], PAIRS[j][1]] = [PAIRS[j][1], PAIRS[i][1]]; }
+    const HOLD = 3000;                 // Ruhezeit zwischen zwei Wechseln
     const EASE = 'cubic-bezier(.22,1,.36,1)';
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = id => document.getElementById(id);
@@ -1432,7 +1439,7 @@
       pdN.innerHTML = pdEsc(n).replace(' ', '<br>');
       pdC.innerHTML = [p.mail && '<a href="mailto:' + pdEsc(p.mail) + '">' + pdEsc(p.mail) + '</a>', p.tel && pdEsc(p.tel)].filter(Boolean).join('<br>');
       pdC.hidden = !p.mail && !p.tel;
-      pdV.innerHTML = p.vita.map(v => '<li>' + pdEsc(v) + '</li>').join('');
+      pdV.innerHTML = me && !me.partner ? '' : p.vita.map(v => '<li>' + pdEsc(v) + '</li>').join('');   // Vita nur bei Partnern, Team nur Mail und Telefon
       if (p.img) { pdImg.src = p.img; pdImg.alt = n; } else { pdImg.removeAttribute('src'); pdImg.alt = ''; }
       const others = pdPeople.filter(x => x.partner && x.n !== n);
       $('pdMoreH').textContent = me && me.partner ? 'weitere Partner' : 'Partner';
@@ -1480,11 +1487,20 @@
     const lsMoreA = $('lsMoreA'), lsToggle = () => { const o = $('lsMore').hidden; $('lsMore').hidden = !o; lsMoreA.setAttribute('aria-expanded', String(o)); lsMoreA.textContent = o ? 'Weniger lesen' : 'Mehr lesen'; };   // Mehr lesen / Weniger lesen: Einleitung auf- und zuklappen
     lsMoreA.addEventListener('click', lsToggle);
     lsMoreA.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lsToggle(); } });   // Mehr lesen: Einleitung läuft weiter
-    document.querySelectorAll('#lsTabs button').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#lsTabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    // Leistung: Hover (Desktop) oder Klick wählt, nach 6 s springt die Auswahl von selbst weiter (Ring wie im Intro)
+    const lsBtns = [...document.querySelectorAll('#lsTabs button')], lsArc = $('lsArc'), lsRing = lsArc.ownerSVGElement;
+    function lsSelect(b) {
+      lsBtns.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       lsT.textContent = LEISTUNG[b.textContent];
       const im = LEISTUNG_IMG[b.textContent]; lsImg.src = im.src; lsImg.alt = im.alt; lsImg.style.objectPosition = im.pos || '';
-    }));
+      b.appendChild(lsRing);   // Ring wandert zur gewählten Leistung
+      lsArc.style.animation = 'none'; lsArc.getBoundingClientRect(); lsArc.style.animation = '';   // Ring startet neu
+    }
+    lsBtns.forEach(b => {
+      b.addEventListener('click', () => lsSelect(b));
+      b.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches && !b.classList.contains('on')) lsSelect(b); });
+    });
+    lsArc.addEventListener('animationend', () => { if (reduce) return; const i = lsBtns.findIndex(x => x.classList.contains('on')); lsSelect(lsBtns[(i + 1) % lsBtns.length]); });
     document.querySelectorAll('.ub-dark').forEach(sec => sec.addEventListener('click', e => {   // Teaser komplett klickbar: Klick außerhalb von Fußzeile und Link löst den einen Link aus
       if (e.target.closest('.ft, a')) return;
       const a = sec.querySelectorAll('.iv a'); if (a.length === 1) a[0].click();
@@ -1520,7 +1536,7 @@
       await Promise.race([Promise.all([0, 1].map(k => layers[k][LAST].img.decode().catch(() => {}))), wait(2000)]);
       await wait(300);
       ask.classList.add('in');                                   // 0. schwarzer Vorhang, Satz mittig
-      await wait(3000);
+      await wait(4000);                                          // Leitsatz steht 1 s länger vor dem Logo
       ask.classList.add('out');
       await wait(800);
       colon.classList.add('on');                                 // 1. Punkte
